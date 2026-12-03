@@ -19,6 +19,13 @@ SKU1/
 data/*
 # ...except the hand-drawn box labels (small .txt files), shared with the team
 !data/labels/
+# ...and the empty Stage-1 folder layout: .gitkeep + README only (the BMPs are links to SKU1/,
+# rebuilt by scripts/make_stage1_folders.py)
+!data/stage1/
+data/stage1/**
+!data/stage1/**/
+!data/stage1/**/.gitkeep
+!data/stage1/README.txt
 datasets/
 outputs/
 results/
