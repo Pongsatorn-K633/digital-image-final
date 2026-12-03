@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environments
+.env
+.venv/
+venv/
+
+# Data & outputs (keep large files out of git)
+data/
+datasets/
+outputs/
+results/
+*.zip
+*.tar
+*.tar.gz
+
+# Model weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+
+# Logs
+*.log
+logs/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

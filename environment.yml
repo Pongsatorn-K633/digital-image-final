@@ -1,0 +1,21 @@
+name: defect-detection
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  # Core numerics / image processing
+  - numpy
+  - scipy
+  - opencv
+  - scikit-image
+  - pillow
+  # Analysis / ML
+  - scikit-learn
+  - pandas
+  # Visualization
+  - matplotlib
+  # Notebooks & utilities
+  - jupyterlab
+  - ipykernel
+  - tqdm
