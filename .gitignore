@@ -15,13 +15,18 @@ dist/
 venv/
 
 # Data & outputs (keep large files out of git)
-data/
+SKU1/
+data/*
+# ...except the hand-drawn box labels (small .txt files), shared with the team
+!data/labels/
 datasets/
 outputs/
 results/
 *.zip
 *.tar
 *.tar.gz
+# raw carton images (copies of SKU1, ~14 MB each, e.g. groundtruth/*.bmp): never commit
+*.bmp
 
 # Model weights / checkpoints
 *.pt
@@ -34,7 +39,11 @@ results/
 *.log
 logs/
 
+# Office lock files
+~$*
+
 # IDE / OS
+.claude/
 .vscode/
 .idea/
 .DS_Store

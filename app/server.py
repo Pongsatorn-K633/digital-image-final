@@ -6,8 +6,10 @@
 
 The page walks through the three Stage-1 steps:
   1 FIT      the memory bank built from 41 normal cartons (load the saved one, or rebuild it live)
-  2 TUNE     the threshold tau on 10 normal + 22 defect cartons (move it and watch the trade-off)
-  3 INSPECT  pick a test carton or upload a photo -> original, aligned, heat-map, score vs tau
+  2 TUNE     the thresholds: per carton, tau on 10 normal + 22 defect cartons (move it and watch the
+             trade-off); per patch, the two box lines from the 10 tune normals (src/boxes.py)
+  3 INSPECT  pick a test carton or upload a photo -> original, aligned, heat-map, score vs tau,
+             and for a flagged carton the boxes + the crops that go on to Stage 2
 """
 from __future__ import annotations
 
@@ -26,6 +28,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from patchcore import PatchCore, heat_overlay  # noqa: E402  (imports Pillow before torchvision)
+from boxes import box_settings, boxes_from_map  # noqa: E402
 from preprocess import find_carton, preprocess  # noqa: E402
 from split import STAGE1_GROUPS, load_split, make_stage1_folders, stage1_group, stage1_path  # noqa: E402
 
@@ -45,7 +48,7 @@ ROWS = {r["image"]: r for r in load_split(os.path.join(ROOT, "splits", "split_se
 make_stage1_folders(list(ROWS.values()), DATA, STAGE1)  # no-op when data/stage1/ is already complete
 MODEL = PatchCore()
 LOCK = threading.Lock()  # one GPU job at a time
-STATE: dict = {"loaded": False, "tau": None, "heat_lo": None, "source": None}
+STATE: dict = {"loaded": False, "tau": None, "heat_lo": None, "source": None, "box": None}
 REBUILD: dict = {"running": False, "phase": "", "done": 0, "total": 0, "error": None, "seconds": None}
 
 
@@ -65,6 +68,11 @@ def load_saved():
     ckpt = MODEL.load(path)
     STATE.update(loaded=True, tau=float(ckpt["tau"]), heat_lo=float(ckpt["heat_lo"]),
                  source="saved file outputs/stage1/stage1.pt")
+    maps_path = os.path.join(OUT, "maps.npz")
+    if os.path.exists(maps_path):  # the per-patch box lines come from the tuning normals' patch maps
+        maps = np.load(maps_path)
+        STATE["box"] = box_settings([maps[s] for s, r in ROWS.items()
+                                     if r["stage1_role"] == "tune" and r["label"] == "normal" and s in maps])
 
 
 load_saved()
@@ -101,7 +109,8 @@ def inspect(raw: np.ndarray, name: str, truth: str | None, source: str) -> dict:
     no_carton = HTTPException(422, "No carton found in this photo. Stage 1 expects the top view of a SKU1 carton.")
     try:
         _, (w, h), _ = find_carton(raw)
-        a = aligned(raw)
+        full = preprocess(raw)  # 2176 x 1488: the box coordinates and the crops
+        a = cv2.resize(full, MODEL.input_size, interpolation=cv2.INTER_AREA)
     except Exception:
         raise no_carton
     # SKU1 cartons fill ~65 % of the frame with a long/short side ratio of ~1.46
@@ -115,8 +124,19 @@ def inspect(raw: np.ndarray, name: str, truth: str | None, source: str) -> dict:
     t2 = time.perf_counter()
     tau = STATE["tau"]
     heat = cv2.cvtColor(heat_overlay(a, amap, STATE["heat_lo"], tau, tau), cv2.COLOR_RGB2BGR)
+    # boxes are always computed; the page shows them only while score >= the current tau
+    cfg, boxes = STATE["box"], []
+    if cfg:
+        t3 = time.perf_counter()
+        for b in boxes_from_map(amap, cfg["seed"], cfg["grow"], cfg["merge_px"]):
+            pad = max(24, round(0.15 * max(b["w"], b["h"])))
+            c = full[max(b["y"] - pad, 0):b["y"] + b["h"] + pad, max(b["x"] - pad, 0):b["x"] + b["w"] + pad]
+            boxes.append(dict(b, crop=data_url(c, min(240, c.shape[1]))))
+        t_box = time.perf_counter() - t3
     return dict(name=name, source=source, truth=truth, score=score, tau_outline=tau,
-                seconds=dict(preprocess=t1 - t0, model=t2 - t1),
+                seconds=dict(preprocess=t1 - t0, model=t2 - t1, boxes=t_box if cfg else None),
+                boxes=boxes, box_rule=cfg and {k: cfg[k] for k in ("seed", "grow", "merge_px", "seed_pct", "grow_pct")},
+                size=[full.shape[1], full.shape[0]],
                 images=dict(original=data_url(raw, 640), aligned=data_url(a), heat=data_url(heat)))
 
 
@@ -146,6 +166,7 @@ def state():
         tune=[point(r) for r in pick("tune")],
         test=[point(r) for r in pick("test")],
         test_metrics=METRICS.get("test"),
+        box=STATE["box"] and {k: STATE["box"][k] for k in ("seed", "grow", "merge_px", "seed_pct", "grow_pct")},
         rebuild=REBUILD,
     )
 
@@ -237,6 +258,7 @@ def _rebuild_job():
             for r, sc in zip(tune, scores):
                 SCORES[r["image"]] = sc
             STATE.update(loaded=True, tau=tau, heat_lo=float(np.percentile(normal_patches, 99)),
+                         box=box_settings([m for r, m in maps if r["label"] == "normal"]),
                          source="rebuilt just now (in memory; the saved file is unchanged)")
         REBUILD.update(phase="Done", seconds=time.perf_counter() - t0)
     except Exception as e:  # shown in the page

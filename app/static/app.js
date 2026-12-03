@@ -189,6 +189,12 @@ function renderTune() {
   const s = $("#tau");
   s.min = domain[0].toFixed(3); s.max = domain[1].toFixed(3); s.value = tau;
   const m = S.test_metrics;
+  const b = S.box;
+  $("#box-note").textContent = b
+    ? `Per patch (for the boxes in step 3): from every patch of the ${nN} tune normals, ` +
+      `a seed line ${f2(b.seed)} (only 1 normal patch in 10,000 is higher) and a grow line ${f2(b.grow)} ` +
+      `(1 in 1,000); pieces closer than ${b.merge_px} px are joined into one box.`
+    : "Per patch: no box lines yet (run scripts/stage1_patchcore.py once to save the patch maps).";
   $("#test-note").textContent = m
     ? `Final test with τ = ${f2(S.tau_saved)} (${m.n_normal} held-out normal + ${m.n_defect} defective, used once): ` +
       `AUROC ${f2(m.auroc)} · ${m.tp} / ${m.n_defect} defects caught · ${m.fp} / ${m.n_normal} false alarms.`
@@ -273,7 +279,51 @@ function renderResult() {
   fig(r.images.heat, `3 · Where it looks unusual (red = far from every normal patch; outline = patch ≥ τ ${r.tau_outline.toFixed(2)})`,
     `Heat-map of ${r.name}`);
   el("div", { class: "decision", id: "decision" }, box);
+  el("div", { class: "boxes-view", id: "boxes-view" }, box);
   renderDecision();
+}
+
+// Step 3, last part: boxes from the heat-map, only for a flagged carton (follows the τ slider)
+function renderBoxes() {
+  const r = last, v = $("#boxes-view");
+  if (!v) return;
+  v.replaceChildren();
+  const head = el("div", { class: "bx-head" }, v);
+  el("h4", { text: "Where to look: boxes" }, head);
+  if (!r.box_rule) {
+    el("p", { class: "bx-note", text: "No box settings: run scripts/stage1_patchcore.py once to save the patch maps." }, v);
+    return;
+  }
+  if (r.score < tau) {
+    el("span", { text: "Skipped: the carton is normal, so nothing is boxed or sent on." }, head);
+    return;
+  }
+  const n = r.boxes.length;
+  el("span", { text: `${n} suspect box${n === 1 ? "" : "es"} → each crop goes to Stage 2 (strict check), then Stage 2.2 (type)` }, head);
+  const body = el("div", { class: "bx-body" }, v);
+  const fig = el("figure", { class: "bx-fig" }, body);
+  el("img", { src: r.images.aligned, alt: `Aligned carton ${r.name} with ${n} boxes` }, fig);
+  const [W, H] = r.size;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" }, fig);
+  r.boxes.forEach((b, i) => {
+    const g = el("g", {}, svg);
+    el("title", { text: `Box ${i + 1}: peak ${b.score.toFixed(2)}, ${b.w} × ${b.h} px` }, g);
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, fill: "none", stroke: "#fff", "stroke-width": 14 }, g);
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, fill: "none", stroke: C.bad, "stroke-width": 7 }, g);
+    const ty = b.y > 70 ? b.y - 8 : b.y + b.h + 62;
+    el("text", { x: b.x, y: ty, "font-size": 56, "font-weight": 700, fill: C.bad, stroke: "#fff", "stroke-width": 10,
+      "paint-order": "stroke", text: String(i + 1) }, g);
+  });
+  const crops = el("div", { class: "bx-crops", role: "list", "aria-label": "Crops sent to Stage 2" }, body);
+  r.boxes.forEach((b, i) => {
+    const f = el("figure", { role: "listitem" }, crops);
+    el("img", { src: b.crop, alt: `Crop ${i + 1} of ${r.name}` }, f);
+    el("figcaption", { text: `${i + 1} · peak ${b.score.toFixed(2)}` }, f);
+  });
+  const k = r.box_rule;
+  el("p", { class: "bx-note", text: `Box lines from step 2 (10 tune normals, no labels): keep regions above ${k.grow.toFixed(2)} ` +
+    `(1 normal patch in 1,000) that reach ${k.seed.toFixed(2)} (1 in 10,000); join pieces closer than ${k.merge_px} px. ` +
+    "Extra boxes are expected: Stage 2 removes them." }, v);
 }
 
 function renderDecision() {
@@ -300,7 +350,7 @@ function renderDecision() {
 
   const v = el("div", { class: `verdict ${anomaly ? "anomaly" : "normal"}` }, d);
   el("b", { text: anomaly ? "✕ ANOMALY" : "✓ NORMAL" }, v);
-  el("span", { text: anomaly ? "send to Stage 2 (defect detection)" : "count as Negative +1" }, v);
+  el("span", { text: anomaly ? "box the suspect regions and send them to Stage 2" : "count as Negative +1" }, v);
 
   const facts = el("p", { class: "facts" }, d);
   facts.innerHTML = `<span>score <b>${r.score.toFixed(3)}</b> ${anomaly ? "≥" : "<"} τ <b>${tau.toFixed(3)}</b></span>` +
@@ -309,6 +359,7 @@ function renderDecision() {
     const ok = anomaly === (r.truth !== "normal");
     el("span", { class: ok ? "match" : "mismatch", text: ok ? `✓ matches the label (${r.truth})` : `✕ does not match the label (${r.truth})` }, facts);
   }
+  renderBoxes();
 }
 
 // ---- boot -------------------------------------------------------------------------------

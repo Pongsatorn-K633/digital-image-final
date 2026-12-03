@@ -19,3 +19,12 @@ dependencies:
   - jupyterlab
   - ipykernel
   - tqdm
+  # Deep learning (CUDA 12.4 build; Stage 1 PatchCore uses torchvision's WideResNet-50-2)
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.6.0
+      - torchvision==0.21.0
+      # Stage 1 demo web app (app/server.py)
+      - fastapi
+      - uvicorn
+      - python-multipart

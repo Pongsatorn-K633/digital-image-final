@@ -10,7 +10,7 @@
 <body>
   <header class="top">
     <div class="wrap">
-      <p class="eyebrow">2110651 Digital Image Processing · Carton Defect Inspection · Stage 1 of 3</p>
+      <p class="eyebrow">2110651 Digital Image Processing · Carton Defect Inspection · Stage 1</p>
       <h1>Is this carton normal?</h1>
       <p class="lede">PatchCore learns what normal cartons look like from <strong>normal photos only</strong>, then flags any carton
         that has a patch unlike every normal patch. Three steps, all on our SKU1 data, running on this computer.</p>
@@ -75,8 +75,8 @@
       <div class="lane-head">
         <span class="num" aria-hidden="true">2</span>
         <div>
-          <h2 id="tune-h">Tune: choose the threshold τ</h2>
-          <p>Once · <span id="tune-count">—</span> · every dot is one carton’s score (its most unusual patch)</p>
+          <h2 id="tune-h">Tune: choose the thresholds</h2>
+          <p>Once · <span id="tune-count">—</span> · per carton: τ (every dot is one carton’s score, its most unusual patch) · per patch: the box lines</p>
         </div>
       </div>
 
@@ -96,6 +96,7 @@
           <button class="btn btn-quiet" id="reset" type="button">Reset τ</button>
         </div>
         <p class="explain" id="tune-explain" aria-live="polite"></p>
+        <p class="note" id="box-note"></p>
         <p class="note" id="test-note"></p>
       </div>
     </section>
@@ -106,7 +107,7 @@
         <span class="num" aria-hidden="true">3</span>
         <div>
           <h2 id="insp-h">Inspect a carton</h2>
-          <p>Every new carton · align → frozen CNN → compare each patch with the memory bank → score vs τ</p>
+          <p>Every new carton · align → frozen CNN → compare each patch with the memory bank → score vs τ → boxes (if flagged)</p>
         </div>
       </div>
 
@@ -136,9 +137,10 @@
   </main>
 
   <footer class="wrap foot">
-    <p>Stage 1 outputs one decision per carton: <b>normal</b> (counted as Negative) or <b>anomaly</b> (sent to Stage 2).
-      The red map only explains the decision. Method: Roth et al., “Towards Total Recall in Industrial Anomaly Detection”
-      (PatchCore), CVPR 2022. Code: <code>src/patchcore.py</code>, <code>app/server.py</code>.</p>
+    <p>Stage 1 outputs one decision per carton: <b>normal</b> (counted as Negative) or <b>anomaly</b>. For an anomaly,
+      Stage 1 also turns the red map into boxes, and each box crop goes to Stage 2, which keeps only real defects.
+      Method: Roth et al., “Towards Total Recall in Industrial Anomaly Detection” (PatchCore), CVPR 2022.
+      Code: <code>src/patchcore.py</code>, <code>src/boxes.py</code>, <code>app/server.py</code>.</p>
   </footer>
 
   <script src="/static/app.js"></script>
