@@ -12,7 +12,7 @@ with (`boxes_from_map`). Recall first: extra boxes are removed by Stage 2.
      compared with tau is the highest raw patch score, so a flagged carton always holds a seed. The blur lowers the
      peak of a thin or one-patch defect (C2__2031, a mark on the carton edge: raw 1.41, blurred 1.36, seed 1.40),
      so a seed test on the blurred map was stricter for small defects than "1 in 10,000". The blurred map still
-     gives the region's shape. Changed on 2026-12-04 (218 -> 233 tune boxes).
+     gives the region's shape. Changed on 2026-12-04 (218 -> 235 tune boxes).
   3. One box per kept region. (`merge_px` > 0 would also join kept regions closer than that, by dilation. It was
      24 px until 2026-12-04; switched off because on the 22 tune cartons it joined about 6 pairs of separate
      defects (e.g. an ink mark next to a dent) and at most 1 broken line; growing alone keeps long lines whole.)
