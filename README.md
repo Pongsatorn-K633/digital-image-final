@@ -44,13 +44,14 @@ It is built for recall: a false box costs a Stage-2 check, a missed defect is lo
 ├── src/preprocess.py       # carton alignment, flat-field correction, CLAHE, tiling
 ├── src/split.py            # the fixed seed-42 split shared by all stages
 ├── src/patchcore.py        # Stage 1 model (PatchCore)
-├── src/boxes.py            # Stage 1 boxes: heat-map -> boxes (two-level threshold + merge)
+├── src/boxes.py            # Stage 1 boxes: heat-map -> boxes (two-level threshold = region growing)
 ├── src/box_eval.py         # box metrics vs hand labels (defects found, false boxes, mAP)
 ├── splits/split_seed42.csv # which image is fit / tune / test
 ├── scripts/make_figures.py # regenerates docs/figures/
 ├── scripts/make_stage1_folders.py # puts the Stage-1 images into data/stage1/ (one folder per step)
 ├── scripts/stage1_patchcore.py    # Stage 1: fit, tune tau, test, figures
 ├── scripts/stage1_boxes.py        # Stage 1 boxes: boxes + crops for every flagged carton
+├── scripts/stage1_review.py       # review sheet: seed / grown / dropped regions + boxes, 35 inference cartons
 ├── scripts/export_for_labeling.py # aligned defect images for CVAT -> data/labeling/
 ├── scripts/eval_boxes.py          # score the Stage-1 boxes against the labels
 ├── app/                    # demo web app (FastAPI server + one static page): Stage 1 with boxes
@@ -116,13 +117,19 @@ python scripts/stage1_boxes.py --rule v0    # the simple one-threshold rule, for
 ```
 
 Run it after `stage1_patchcore.py` (it reads the saved maps in `outputs/stage1/maps.npz`; nothing is refitted). The
-per-patch box lines belong to Stage 1's tune step and come from the 10 tune normals only: regions grow from p99.9 of
-their patch scores, a region is kept if its peak reaches p99.99, and pieces closer than 24 px are merged into one box.
+per-patch box lines belong to Stage 1's tune step and come from the 10 tune normals only: regions of the smoothed map
+grow from p99.9 of their patch scores, a region is kept if it holds a patch whose own (unblurred) score reaches p99.99,
+and each kept region becomes one box. (The seed is checked before the blur because the percentile and τ are measured
+on raw patch scores; the blur used to hide small ink dots. An extra 24 px merge step was switched off: on the tune
+cartons it mostly joined separate defects.)
 Outputs go to `outputs/stage1/boxes/` (`settings.json`, `boxes.csv` with box coordinates in the 2176 × 1488 aligned
 carton, and `crops/<set>/` — the Stage-2 input), plus the figures `docs/figures/stage1_boxes.png` and
 `docs/figures/stage1_boxes_v0_v1.png` (V0 vs V1 on two hard cartons) and `docs/figures/stage1_hysteresis.png` (seeds →
 grown regions → boxes). The two box lines work like the two thresholds of the Canny edge detector (hysteresis), or
 seeded region growing. About 31 ms per carton.
+
+To look at the result by eye, `python scripts/stage1_review.py` draws the seed, grown and dropped regions and the
+boxes for the 35 inference cartons in `outputs/stage1/review/`. It also writes `docs/figures/stage1_merge_tradeoff.png`.
 
 ### Labels and box evaluation
 

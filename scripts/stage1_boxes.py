@@ -5,9 +5,9 @@
     python scripts/stage1_boxes.py --rule v0  # the simple rule, for comparison
 
 The per-patch box lines are set in Stage 1's tune step, from the 10 tuning normals only (see src/boxes.py). Outputs in outputs/stage1/boxes/:
-    settings.json          thresholds and merge distance used
+    settings.json          thresholds used (and the merge distance, 0 = off)
     boxes.csv              one row per box: image, set, label, stage-1 score, box (x, y, w, h in the
-                           2176 x 1488 aligned carton) and box score (peak anomaly in the box)
+                           2176 x 1488 aligned carton) and box score (highest raw patch score in the box)
     crops/<set>/<image>__<k>.jpg   each box cut from the aligned carton with a margin: the input of Stage 2
 and docs/figures/stage1_boxes.png (four example cartons), docs/figures/stage1_boxes_v0_v1.png (V0 vs V1 on the two
 hard cartons), docs/figures/stage1_hysteresis.png (seeds -> grown regions -> boxes on one carton),
@@ -28,7 +28,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from patchcore import heat_overlay  # noqa: E402  (imports Pillow before torchvision)
-from boxes import OUT_SIZE, box_settings, boxes_from_map, draw_boxes, load_stage1, upsample  # noqa: E402
+from boxes import (OUT_SIZE, box_settings, boxes_from_map, draw_boxes, grown_regions, load_stage1, seed_mask,  # noqa: E402
+                   upsample)
 from preprocess import preprocess  # noqa: E402
 from split import load_split, stage1_path  # noqa: E402
 
@@ -81,13 +82,11 @@ RED, ORANGE, CYAN = (220, 38, 38), (245, 158, 11), (6, 182, 212)  # seed, grown 
 INK, MUTED, GREY = "#191919", "#666666", "#9a9a9a"
 
 
-def regions(u: np.ndarray, c: dict, min_area: int = 64):
-    """The rule of boxes_from_map: 8-connected regions above grow, kept if they hold a seed pixel and are at least
-    min_area px. Returns the label image, each region's peak score and the kept region ids."""
-    n, lab, st, _ = cv2.connectedComponentsWithStats((u >= c["grow"]).astype(np.uint8), connectivity=8)
-    peak = np.zeros(n, np.float32)
-    np.maximum.at(peak, lab.ravel(), u.ravel())
-    return lab, peak, [k for k in range(1, n) if peak[k] >= c["seed"] and st[k][4] >= min_area]
+def regions(amap: np.ndarray, c: dict, min_area: int = 64):
+    """The rule of boxes_from_map (src/boxes.py grown_regions): 8-connected regions of the blurred map above grow,
+    kept if a seed patch (raw score >= seed) has its centre inside and they are at least min_area px. Returns the
+    blurred map, the label image, each region's peak raw patch score and the kept region ids."""
+    return grown_regions(amap, c["seed"], c["grow"], min_area)
 
 
 def paint(img_small: np.ndarray, layers) -> np.ndarray:
@@ -99,23 +98,23 @@ def paint(img_small: np.ndarray, layers) -> np.ndarray:
 
 
 def hysteresis_figure(img_small: np.ndarray, amap: np.ndarray, c: dict, path: str):
-    """Three panels on one carton: seed pixels -> regions grown down to the grow line (kept only if they touch a
-    seed, as in Canny's hysteresis / seeded region growing) -> pieces joined by dilation -> boxes."""
+    """Three panels on one carton: seed patches (raw score, before the blur) -> regions of the blurred map grown down
+    to the grow line (kept only if they hold a seed, as in Canny's hysteresis / seeded region growing) -> boxes."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    u = upsample(amap)
-    lab, peak, kept_ids = regions(u, c)
+    _, lab, peak, kept_ids = regions(amap, c)
     n = len(peak)
     kept = np.isin(lab, kept_ids)
-    dropped, seed = (lab > 0) & ~kept, u >= c["seed"]
+    dropped, seed = (lab > 0) & ~kept, seed_mask(amap, c["seed"])
     boxes = boxes_from_map(amap, c["seed"], c["grow"], c["merge_px"])
     p3 = cv2.cvtColor(paint(img_small, [(kept, RED)]), cv2.COLOR_RGB2BGR)
     p3 = cv2.cvtColor(draw_boxes(p3, boxes, color=(235, 99, 37), thickness=4), cv2.COLOR_BGR2RGB)
-    panels = [(f"1  Seeds: score ≥ {c['seed']:.2f} (strong)", paint(img_small, [(seed, RED)])),
+    panels = [(f"1  Seed patches ≥ {c['seed']:.2f} (no blur)", paint(img_small, [(seed, RED)])),
               (f"2  Grow to ≥ {c['grow']:.2f}: {len(kept_ids)} kept, {n - 1 - len(kept_ids)} dropped",
                paint(img_small, [(dropped, CYAN), (kept, ORANGE), (seed, RED)])),
-              (f"3  Join < {c['merge_px']} px (dilation) → {len(boxes)} boxes", p3)]
+              (f"3  One box per kept region → {len(boxes)} boxes" if not c["merge_px"] else
+               f"3  Join < {c['merge_px']} px (dilation) → {len(boxes)} boxes", p3)]
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 3.5), dpi=150)
     for ax, (title, im) in zip(axes, panels):
         ax.imshow(im)
@@ -138,9 +137,9 @@ def profile_figure(img_small: np.ndarray, amap: np.ndarray, c: dict, normal_medi
     import matplotlib.pyplot as plt
     from matplotlib.collections import LineCollection
     from matplotlib.transforms import blended_transform_factory
-    u = upsample(amap)
+    u, lab, peak, kept_ids = regions(amap, c)
+    ur = upsample(amap, sigma=0)  # patch scores before the blur, bilinear between patch centres: the seed test
     h, w = u.shape
-    lab, peak, kept_ids = regions(u, c)
     dropped_ids = [k for k in range(1, len(peak)) if k not in kept_ids]
     if not kept_ids or not dropped_ids:
         return
@@ -163,10 +162,11 @@ def profile_figure(img_small: np.ndarray, amap: np.ndarray, c: dict, normal_medi
     k = min(kept_ids, key=lambda k: (not line(k)[1], float(np.linalg.norm(top(k) - top(d)))))
     xy, _ = line(k)
     vals = cv2.remap(u, xy[None, :, 0].astype(np.float32), xy[None, :, 1].astype(np.float32), cv2.INTER_LINEAR)[0]
+    raw = cv2.remap(ur, xy[None, :, 0].astype(np.float32), xy[None, :, 1].astype(np.float32), cv2.INTER_LINEAR)[0]
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(xy, axis=0), axis=1))]
     region = np.where(vals >= c["grow"], lab[np.round(xy[:, 1]).astype(int), np.round(xy[:, 0]).astype(int)], 0)
     in_kept = np.isin(region, kept_ids)
-    cls = np.select([in_kept & (vals >= c["seed"]), in_kept, region > 0], [3, 2, 1], 0)
+    cls = np.select([in_kept & (raw >= c["seed"]), in_kept, region > 0], [3, 2, 1], 0)
     colours = {0: GREY, **{i: "#%02x%02x%02x" % rgb for i, rgb in ((1, CYAN), (2, ORANGE), (3, RED))}}
 
     fig_w, fig_h = 12, 3.9
@@ -181,7 +181,7 @@ def profile_figure(img_small: np.ndarray, amap: np.ndarray, c: dict, normal_medi
     ax = fig.add_axes([img_w + 0.06, 0.15, 0.885 - img_w - 0.06, 0.62])
 
     kept, dropped = np.isin(lab, kept_ids), (lab > 0) & ~np.isin(lab, kept_ids)
-    ax_img.imshow(paint(img_small, [(dropped, CYAN), (kept, ORANGE), (u >= c["seed"], RED)])[y0:y1, x0:x1],
+    ax_img.imshow(paint(img_small, [(dropped, CYAN), (kept, ORANGE), (seed_mask(amap, c["seed"]), RED)])[y0:y1, x0:x1],
                   extent=(x0, x1, y1, y0))
     ax_img.plot(xy[:, 0], xy[:, 1], color=INK, lw=1.6, ls=(0, (4, 2.5)))
     for (px, py), name in ((xy[0], "A"), (xy[-1], "B")):
@@ -194,8 +194,9 @@ def profile_figure(img_small: np.ndarray, amap: np.ndarray, c: dict, normal_medi
     ax.add_collection(LineCollection(seg, colors=[colours[int(v)] for v in np.maximum(cls[:-1], cls[1:])],
                                      linewidths=2.4, capstyle="round"))
     ax.fill_between(s, c["grow"], vals, where=in_kept, interpolate=True, color=colours[2], alpha=0.22, lw=0)
-    ax.fill_between(s, c["seed"], vals, where=in_kept & (vals >= c["seed"]), interpolate=True, color=colours[3],
-                    alpha=0.22, lw=0)
+    ax.plot(s, raw, color=INK, lw=1.0, ls=(0, (2, 1.5)), alpha=0.8, zorder=4)  # before the blur
+    ax.fill_between(s, c["seed"], raw, where=in_kept & (raw >= c["seed"]), interpolate=True, color=colours[3],
+                    alpha=0.35, lw=0)
     ax.fill_between(s, c["grow"], vals, where=cls == 1, interpolate=True, color=colours[1], alpha=0.22, lw=0)
     right = blended_transform_factory(ax.transAxes, ax.transData)
     for yv, col, ls, text in ((c["seed"], INK, (0, (5, 3)), f"seed {c['seed']:.2f}\n99.99th pct of normal patches"),
@@ -204,10 +205,10 @@ def profile_figure(img_small: np.ndarray, amap: np.ndarray, c: dict, normal_medi
         ax.axhline(yv, color=col, lw=1.0, ls=ls, zorder=0)
         ax.text(1.012, yv, text, transform=right, ha="left", va="center", fontsize=9.5, color=INK, linespacing=1.15)
 
-    ik, idrop = int(np.argmax(np.where(cls >= 2, vals, -1))), int(np.argmax(np.where(cls == 1, vals, -1)))
-    ax.annotate(f"start: seed, peak {vals[ik]:.2f} ≥ {c['seed']:.2f}", (s[ik], vals[ik]), xytext=(10, 3),
+    ik, idrop = int(np.argmax(np.where(cls >= 2, raw, -1))), int(np.argmax(np.where(cls == 1, raw, -1)))
+    ax.annotate(f"start: seed, patch {raw[ik]:.2f} ≥ {c['seed']:.2f}", (s[ik], raw[ik]), xytext=(10, 3),
                 textcoords="offset points", fontsize=10, color=INK, va="bottom")
-    ax.annotate(f"peak {vals[idrop]:.2f} < {c['seed']:.2f}: no seed → whole region dropped", (s[idrop], vals[idrop]),
+    ax.annotate(f"patch peak {raw[idrop]:.2f} < {c['seed']:.2f}: no seed → whole region dropped", (s[idrop], raw[idrop]),
                 xytext=(s[idrop], c["seed"] + 0.22), fontsize=10, color=INK, ha="center",
                 arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8, shrinkA=2, shrinkB=3))
     run = np.flatnonzero(in_kept)  # the kept stretch on this line: growing stops at both ends
@@ -222,7 +223,7 @@ def profile_figure(img_small: np.ndarray, amap: np.ndarray, c: dict, normal_medi
                     textcoords="offset points", ha="left", va="center", fontsize=10, color=INK)
 
     ax.set_xlim(0, s[-1])
-    ax.set_ylim(min(0.45, float(vals.min()) - 0.05), max(float(vals.max()), c["seed"] + 0.3) + 0.12)
+    ax.set_ylim(min(0.45, float(min(vals.min(), raw.min())) - 0.05), max(float(raw.max()), c["seed"] + 0.3) + 0.12)
     ax.set_xlabel("position along the line from A to B (px of the 1088 × 744 map)", fontsize=10, color=MUTED)
     ax.set_ylabel("patch anomaly score", fontsize=10, color=MUTED)
     ax.tick_params(labelsize=9.5, colors=MUTED, length=0)
@@ -233,11 +234,12 @@ def profile_figure(img_small: np.ndarray, amap: np.ndarray, c: dict, normal_medi
     ax.spines["bottom"].set_color("#cfcfcf")
     ax.text(0, 1.0, "A", transform=ax.transAxes, fontsize=10, fontweight="bold", color=INK, va="bottom")
     ax.text(1, 1.0, "B", transform=ax.transAxes, fontsize=10, fontweight="bold", color=INK, va="bottom", ha="right")
-    handles = [plt.Line2D([], [], color=colours[i], lw=2.4) for i in (3, 2, 1, 0)]
-    ax.legend(handles, [f"seed: ≥ {c['seed']:.2f}", f"grown: {c['grow']:.2f}–{c['seed']:.2f}, joined to a seed",
-                        f"≥ {c['grow']:.2f} but no seed: dropped", f"below {c['grow']:.2f}: no region"],
-              loc="lower left", bbox_to_anchor=(0, 1.1), ncol=4, frameon=False, fontsize=9.5, handlelength=1.6,
-              columnspacing=1.4, borderaxespad=0)
+    handles = [plt.Line2D([], [], color=INK, lw=1.0, ls=(0, (2, 1.5)))] + \
+        [plt.Line2D([], [], color=colours[i], lw=2.4) for i in (3, 2, 1, 0)]
+    ax.legend(handles, ["before the blur", f"seed: patch ≥ {c['seed']:.2f}", f"grown: ≥ {c['grow']:.2f}, joined to a seed",
+                        f"≥ {c['grow']:.2f}, no seed: dropped", f"below {c['grow']:.2f}: no region"],
+              loc="lower left", bbox_to_anchor=(0, 1.1), ncol=5, frameon=False, fontsize=9.5, handlelength=1.4,
+              columnspacing=1.0, borderaxespad=0)
     fig.savefig(path, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"  profile figure ({HYST}): kept region {k} (peak {peak[k]:.2f}) -> dropped region {d} "
@@ -295,7 +297,8 @@ def main(a):
             for k, c in rules.items() if s in COMPARE else ():
                 b2 = boxes_from_map(maps[s], c["seed"], c["grow"], c["merge_px"])
                 how = (f"V0: one line ({c['seed']:.2f})" if k == "v0" else
-                       f"V1: two lines ({c['seed']:.2f} / {c['grow']:.2f}) + merge {c['merge_px']} px")
+                       f"V1: two lines ({c['seed']:.2f} / {c['grow']:.2f}), region growing"
+                       + (f" + merge {c['merge_px']} px" if c["merge_px"] else ""))
                 compare.append((f"{s} · {how}: {len(b2)} boxes", draw_boxes(heat, b2, color=(200, 90, 20), thickness=4)))
             if s == HYST:
                 hysteresis_figure(small, maps[s], rules["v1"], os.path.join(FIG, "stage1_hysteresis.png"))
@@ -322,9 +325,10 @@ def main(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--rule", choices=("v1", "v0"), default="v1", help="v1 = two-level threshold + merge (default)")
+    ap.add_argument("--rule", choices=("v1", "v0"), default="v1", help="v1 = two-level threshold / region growing (default)")
     ap.add_argument("--seed-pct", type=float, help="override: seed threshold percentile of tuning-normal patches")
     ap.add_argument("--grow-pct", type=float, help="override: grow threshold percentile")
-    ap.add_argument("--merge", type=int, help="override: join pieces closer than this many pixels (model-input scale)")
+    ap.add_argument("--merge", type=int, help="override: also join kept regions closer than this many pixels "
+                                              "(model-input scale; default 0 = off)")
     ap.add_argument("--no-crops", action="store_true", help="skip writing the crop images")
     main(ap.parse_args())

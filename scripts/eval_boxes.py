@@ -2,7 +2,7 @@
 
     python scripts/eval_boxes.py --set tune                 # V1 boxes vs data/labels/tune/
     python scripts/eval_boxes.py --set tune --rule v0       # the simple rule, for comparison
-    python scripts/eval_boxes.py --set tune --merge 0       # try a setting (tune set only)
+    python scripts/eval_boxes.py --set tune --merge 24      # try a setting (tune set only; 24 = the old merge)
     python scripts/eval_boxes.py --set tune --draw          # also save label-vs-box images to check by eye
     python scripts/eval_boxes.py --set test                 # once, at the end, with the settings chosen on tune
 

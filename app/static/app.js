@@ -193,7 +193,8 @@ function renderTune() {
   $("#box-note").textContent = b
     ? `Per patch (for the boxes in step 3): from every patch of the ${nN} tune normals, ` +
       `a seed line ${f2(b.seed)} (only 1 normal patch in 10,000 is higher) and a grow line ${f2(b.grow)} ` +
-      `(1 in 1,000); pieces closer than ${b.merge_px} px are joined into one box.`
+      `(1 in 1,000); a region of the smoothed map grows from a seed patch (raw score, before the blur) down to the grow line, one box per region` +
+      (b.merge_px ? `, and regions closer than ${b.merge_px} px are joined.` : ".")
     : "Per patch: no box lines yet (run scripts/stage1_patchcore.py once to save the patch maps).";
   $("#test-note").textContent = m
     ? `Final test with τ = ${f2(S.tau_saved)} (${m.n_normal} held-out normal + ${m.n_defect} defective, used once): ` +
@@ -322,7 +323,8 @@ function renderBoxes() {
   });
   const k = r.box_rule;
   el("p", { class: "bx-note", text: `Box lines from step 2 (10 tune normals, no labels): keep regions above ${k.grow.toFixed(2)} ` +
-    `(1 normal patch in 1,000) that reach ${k.seed.toFixed(2)} (1 in 10,000); join pieces closer than ${k.merge_px} px. ` +
+    `(1 normal patch in 1,000) that hold a patch scoring ${k.seed.toFixed(2)} or more before the blur (1 in 10,000); one box per region` +
+    (k.merge_px ? `, regions closer than ${k.merge_px} px joined. ` : ". ") +
     "Extra boxes are expected: Stage 2 removes them." }, v);
 }
 

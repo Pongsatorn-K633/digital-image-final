@@ -94,7 +94,7 @@ Tie-breaker: a solid black marker/pen mark is **ink**; anything else is **scratc
 | Stage | Job | Main model | Size | Comparison models (for the experiments) |
 |---|---|---|---|---|
 | **1 — Anomaly classification** (Small) | normal vs. abnormal, on every carton | **PatchCore** with a frozen ImageNet WideResNet-50-2 backbone | 68.9 M backbone params, **0 trained params**; memory bank 51,856 × 1024 vectors | Classical: *golden-template z-score* · DL #2: **AnomalyDINO** (frozen DINOv2 ViT-S/14, 21 M, training-free) |
-| ↳ **1 — Boxes** (part of Stage 1, no extra model) | where to look, on flagged cartons | **Heat-map → two-level threshold + merge** (rule V1, `src/boxes.py`) | 0 params; 31 ms per carton | V0: one threshold at the highest normal patch · V1 + full-resolution golden-template tightening |
+| ↳ **1 — Boxes** (part of Stage 1, no extra model) | where to look, on flagged cartons | **Heat-map → two-level threshold (region growing)** (rule V1, `src/boxes.py`) | 0 params; 31 ms per carton | V0: one threshold at the highest normal patch · V1 + full-resolution golden-template tightening |
 | **2 — Strict box check** (Medium) | is each box crop a real defect? | **WinCLIP** (frozen CLIP, zero-/few-shot); crops it is unsure about go to a **frontier VLM API** (fallback) | CLIP ViT-B/16+, 0 trained params / API | Accept all boxes (no check) · WinCLIP alone · WinCLIP + API fallback |
 | **2.2 — Defect type** (Large) | scratch or ink, per kept box | **Vision-language model, zero-/few-shot**: open-weight **Qwen3-VL-8B** (4-bit fits our 8 GB RTX 4070) or an API model | ~8 B (local) / API | **CLIP** zero-shot · **ResNet-18** trained on the tune crops (11.7 M) |
 
@@ -177,9 +177,8 @@ The boxes are the last part of Stage 1, not a separate stage. **Tune** sets two 
 flagged carton (score ≥ τ): patch map 93×136
   → upsample to 1088×744, Gaussian blur σ = 4 px
   → regions above GROW = 1.14 (99.9th percentile of the tuning normals' patches: 1 in 1,000)
-     kept only if they reach SEED = 1.40 (99.99th percentile: 1 in 10,000)
-  → join kept pieces closer than 24 px (one long scratch = one box)
-  → one box per joined group, ×2 to the 2176×1488 aligned carton, score = peak inside
+     kept only if they hold a patch whose own score, before the blur, reaches SEED = 1.40 (99.99th percentile: 1 in 10,000)
+  → one box per kept region, ×2 to the 2176×1488 aligned carton, score = highest patch score inside
   → at least one box per flagged carton (around its highest patch)
 ```
 
@@ -192,14 +191,24 @@ flagged carton (score ≥ τ): patch map 93×136
   - **GROW, 1 in 1,000:** reached by about 13 patches per normal carton (127 in total, scattered over 8 cartons). That is too common to trust alone, but next to a seed it traces the whole defect.
   - **The percentiles are rarities, not raw scores.** If the backbone or the memory bank changes, the score values are simply re-read.
   - **They are tied to the patch count.** A full-size input (186 × 272 = 50,592 patches) would need a seed of about 1 in 50,000.
-  - **SEED 1.40 < τ 1.77,** so every flagged carton holds a seed and gets at least one box (all 47 do).
+  - **SEED 1.40 < τ 1.77,** so every flagged carton holds a seed and gets at least one box (all 47 do). τ is compared with the highest raw patch score, so this holds by construction.
+  - **The seed is checked on the raw patch scores, before the blur (since 2026-12-04).** Both lines are percentiles of raw patch scores, so the test uses the same numbers. The blur is only for the region's shape. Before, the seed was checked on the blurred map, and the blur lowers the peak of a small defect (one patch wide) far more than that of a wide one, so small defects faced a stricter line than 1 in 10,000.
+    - Tune evidence: the raw-score seed keeps 17 more tune regions (218 → 235 boxes). By eye, about 12 are real: about 10 tiny ink dots (C2__1779, 1781, 1786, 1787), a crease and a scuff (C2__1789). The other 5 are tape print or glare, which Stage 2 must reject.
+    - Honest note: the change was prompted by a test image (C2__2031: a thin ink mark on the carton edge, raw patch 1.41, blurred 1.36, seed 1.40, so it was dropped). The decision rests on the principle above and the tune check. On test it adds 8 boxes (186 → 194): 2 real (the C2__2031 mark, a faint scratch on C2__2034) and 6 tape print or the dark carton edge (C2__2033).
   - **Limitation:** these are round numbers chosen by this reasoning, not searched. A grid search on labelled tune boxes could pick better values. Deck slide 15 (slide 14 shows the same rule along one line of C2__2030: `docs/figures/stage1_profile.png`).
-- **Classic image processing (course methods).** The two lines are the **hysteresis step of the Canny edge detector** (Canny 1986), applied to the anomaly map instead of the image gradient: SEED = Canny's high threshold, GROW = its low threshold, 8-connected. Seen another way, it is **seeded region growing** (Adams & Bischof 1994): start at the seed pixels and add neighbours while they stay ≥ GROW. The Gaussian blur before and the dilation after are course methods too; Canny's non-maximum suppression is skipped because we want defect areas, not 1-px edges. One difference: Canny's thresholds are set by hand (high ≈ 2–3 × low), ours are percentiles of normal patches. On C2__2030, 13 regions pass GROW, the 6 that touch a seed are kept (the T-shaped scratch starts as two seed pieces and growing joins them), and growing doubles the kept area (18.6 k → 36.4 k px).
+- **Classic image processing (course methods).** The two lines are the **hysteresis step of the Canny edge detector** (Canny 1986), applied to the anomaly map instead of the image gradient: SEED = Canny's high threshold, GROW = its low threshold, 8-connected. Seen another way, it is **seeded region growing** (Adams & Bischof 1994): start at the seed patches and add neighbours while they stay ≥ GROW. The Gaussian blur before it and the connected-component labelling are course methods too; Canny's non-maximum suppression is skipped because we want defect areas, not 1-px edges. One difference: Canny's thresholds are set by hand (high ≈ 2–3 × low), ours are percentiles of normal patches. On C2__2030, 13 regions pass GROW, the 7 that hold a seed are kept as 7 boxes (one of them a tape-print spot whose best patch is 1.402, just over the seed), and growing doubles the kept area (19.7 k → 39.0 k px).
 - **Costs of V1:**
-  - it can merge two nearby defects into one box (C2__1793);
+  - **It can merge two nearby defects into one box.** The heat-map is coarse (one score per 8 px of the 1088-px input, then blurred), so two close defects can touch above GROW and grow into one region. Stage 1 has no classes, so the box may hold an ink mark and a scratch together. In this data, ink marks are often drawn right next to the damage.
+    - Test (checked by eye): in 3 boxes the join is right: one long ink line whose seed broke into pieces (C2__2045, 2046, 2048). In 2 of the 194 boxes it is wrong: C2__2030 box 5 (an ink line and a scratch) and C2__2032 box 4 (a dent and an ink mark). So about 1% of the test boxes hold two defects.
+    - Tune: growing joined 18 boxes (5 right, 11 wrong, 2 unclear); the 17 regions added by the raw-score seed join no two defects. Until 2026-12-04 a second step also joined kept regions closer than 24 px (dilation). On tune it joined 7 more boxes (on C2__1783, 1785, 1786, 1787, 1789), 6 of them wrongly. Growing alone already keeps a long line whole, so the 24 px step was switched off (`merge_px = 0`, fair: decided on tune). Figure: `docs/figures/stage1_merge_tradeoff.png` (deck slide 16).
+    - Effect on the scores: "found" still counts both defects. Only IoU and mAP drop for these boxes.
+    - Stage 2.2 must accept more than one type per crop (see §5.3).
+    - Future fix: a marker-controlled watershed, with one marker per seed blob, would split the region where two blobs meet. But it would also split a long scratch whose seed broke into pieces; the heat-map alone can't tell these cases apart.
   - it gives more boxes on busy cartons (19 on C2__1782);
-  - its boxes are looser (median long side 190 px).
+  - its boxes are looser (median long side 188 px on test).
+  - more false boxes on tape print and glare: a few tape spots just reach the seed (e.g. C2__2030 box 7, 1.402). Stage 2 must reject them.
   - Stage 2 and the labels will show whether this matters.
+  - Review by eye: `python scripts/stage1_review.py` draws the seed, grown and dropped regions and the boxes for the 35 inference cartons in `outputs/stage1/review/`. Use it only for looking; the lines are not changed because of the test images.
 - **First numbers (no labels needed):**
   - median 7 boxes per test carton (5–11), 8 per tune carton (6–19);
   - no normal carton is flagged, so none gets boxes;
@@ -263,7 +272,7 @@ Only Stage 1 is fitted, and only on normal images. Every other stage is set up f
 | Augmentation | brightness/contrast ± 10%, rotation ± 1°, shift ± 8 px (to imitate small alignment errors). No flips, because the printed text is never mirrored. |
 | Fit | PatchCore and AnomalyDINO: build the memory banks (minutes, no back-prop) · Golden template: compute the mean/std images |
 | Tune (per carton) | On tune (10 normal + 22 defect): pick τ so that recall = 100% with the lowest false-positive rate |
-| Tune (per patch) | Box lines SEED and GROW = 99.99th and 99.9th percentiles of the tune normals' patch scores (1 in 10,000 / 1 in 1,000); merge distance 24 px. **Fixed defaults, not tuned on box labels:** a carton has 93 × 136 = 12,648 ≈ 10,000 patches, so SEED is reached by about one patch per normal carton and GROW by about 13 (see "Why 1 in 10,000 and 1 in 1,000" in §5.1 and deck slide 15). The box labels are used only to score the boxes on test |
+| Tune (per patch) | Box lines SEED and GROW = 99.99th and 99.9th percentiles of the tune normals' patch scores (1 in 10,000 / 1 in 1,000); SEED is checked on the raw patch scores, GROW on the smoothed map; no merge step (one box per kept region). **Fixed defaults, not tuned on box labels:** a carton has 93 × 136 = 12,648 ≈ 10,000 patches, so SEED is reached by about one patch per normal carton and GROW by about 13 (see "Why 1 in 10,000 and 1 in 1,000" in §5.1 and deck slide 15). The box labels are used only to score the boxes on test |
 | Robustness | Add Gaussian noise (σ = 10, 20), blur and JPEG compression to the test images and report how much AUROC drops (covers the "noise addition" topic) |
 | Output | `stage1.pt` (memory bank) + τ + box lines + anomaly maps; at inference, `boxes.csv` + one crop per box (box + 15% margin) from the 2176 × 1488 carton |
 
@@ -282,7 +291,9 @@ Only Stage 1 is fitted, and only on normal images. Every other stage is set up f
 | Step | What |
 |---|---|
 | Input | The crops Stage 2 keeps; for training and tuning, crops of the labelled boxes |
-| VLM (main) | No training. Prompt with the 2 class definitions, the tie-breaker and one example image per class; ask for JSON `{type, confidence, reason}`. Tune the prompt on tune crops only |
+| VLM (main) | No training. Prompt with the 2 class definitions, the tie-breaker and one example image per class; ask for JSON `{types, confidence, reason}`, where `types` is a list. Tune the prompt on tune crops only |
+| One crop, two types | A Stage-1 box can hold two close defects, such as an ink mark next to a scratch (2 of the 194 test boxes, and 11 of the 235 tune boxes). So `types` may be `["ink", "scratch"]`. **The labels keep 2 classes, one box per defect; there is no "both" class.** "Both" comes from a merged box, not from the carton |
+| Scoring | Per labelled defect: it counts as correctly typed if its class is among the types predicted for the box that covers it. A predicted type with no labelled defect of that class inside the box is a false type. For the CLIP and CNN baselines, which give one type per crop, use their top type (or every type with p ≥ 0.5) |
 | CLIP baseline | Zero-shot with prompts such as "a black ink mark on cardboard" vs. "a scratch or tear on cardboard" |
 | CNN baseline | Train ResNet-18 on the tune crops (augmentation: rotations, flips, colour jitter) |
 
@@ -295,7 +306,7 @@ Only Stage 1 is fitted, and only on normal images. Every other stage is set up f
 | 1 — Anomaly classification | **Image AUROC** | Recall (defect catch rate), Precision, F1, Specificity, confusion matrix, ms/image | AUROC doesn't depend on a threshold and is the standard metric (MVTec AD). Recall matters most in quality control, because a missed defect ships to a customer. |
 | 1 — Boxes | **Defects found**: share of labelled defects with at least half inside one box | Recall at IoU ≥ 0.3, boxes and false boxes per carton, share of the carton sent on, class-agnostic mAP@0.5 | A found defect is all Stage 2 needs. IoU and mAP are reported because they are standard, but loose or merged boxes score low on them. |
 | 2 — Box check | **False boxes removed** at ≥ 95% of real boxes kept | AUROC of the check score, real-box recall, API calls per carton | Measures how "strict" it is without losing defects. |
-| 2.2 — Type | **Macro-F1** (2 classes) | Accuracy, per-class P/R, 2 × 2 confusion matrix, cost & latency per crop | Ink marks are more common than scratches, so macro-F1 is fairer than accuracy. |
+| 2.2 — Type | **Macro-F1** (2 classes), counted per labelled defect | Accuracy, per-class P/R, 2 × 2 confusion matrix, false types per crop, cost & latency per crop | Ink marks are more common than scratches, so macro-F1 is fairer than accuracy. Counting per labelled defect means a merged box with both types is still scored fairly (§5.3). |
 | End-to-end | **Count accuracy** (Positive/Negative vs. truth) and **defects found after all stages** | Image-level confusion matrix on the 35 test images, total time per carton | This is what the original diagram measures, plus what the report shows. |
 
 ---
@@ -305,7 +316,7 @@ Only Stage 1 is fitted, and only on normal images. Every other stage is set up f
 | Stage | Baseline | Adjustment 1 | Adjustment 2 | Extra ablations |
 |---|---|---|---|---|
 | 1 | Golden-template z-score (classical) | PatchCore (DL #1, CNN features) | AnomalyDINO (DL #2, DINOv2 features) | with vs. without preprocessing; 256 px vs. 1088 px input; noise robustness |
-| 1 — boxes | V0: one threshold at the highest normal patch | V1: two-level threshold + merge | V1 + full-resolution golden-template tightening (shrink each box to the pixels that differ from the mean normal) | merge distance; percentiles |
+| 1 — boxes | V0: one threshold at the highest normal patch | V1: two-level threshold (region growing) | V1 + full-resolution golden-template tightening (shrink each box to the pixels that differ from the mean normal) | percentiles; merge step on/off (off since 2026-12-04) |
 | 2 | Accept every box (no check) | WinCLIP zero-shot (text prompts only) | WinCLIP few-shot (same-position normal crops) + API for unsure crops | number of reference crops; prompt sets |
 | 2.2 | CLIP zero-shot | ResNet-18 trained on tune crops | VLM zero-/few-shot | prompt with vs. without example images |
 
@@ -403,7 +414,7 @@ The literature review uses only papers from 2025 onward. The older methods we st
 | 6. Analysis (pros/cons, 3 + 3 examples) | §7 candidate examples; the Analysis slides |
 | 7. Peer review + Q&A | **Prepare at least one question for the group we are assigned to (Column G of `Schedule_Image_Project_2026.xlsx`).** |
 | Roles slide (2 pts) | §9 |
-| 10 min talk + 5 min Q&A | The deck has 25 slides, so about 24 s each. Move the backup slides (the second literature slide, the Stage 2 detail slide, the pros/cons table and the two box-line detail slides 14–15) to the end if time is short; the Stage 1 step-by-step slide can be shown live with the demo app. Rehearse. |
+| 10 min talk + 5 min Q&A | The deck has 26 slides, so about 23 s each. Move the backup slides (the second literature slide, the Stage 2 detail slide, the pros/cons table and the three box-line detail slides 14–16) to the end if time is short; the Stage 1 step-by-step slide can be shown live with the demo app. Rehearse. |
 
 ## 11. Open questions (need answers from the professor or the team)
 
@@ -430,12 +441,13 @@ scripts/make_figures.py  regenerates docs/figures/ (python scripts/make_figures.
 scripts/make_stage1_folders.py  builds data/stage1/ from the split
 scripts/stage1_patchcore.py  Stage 1 demo: fit -> tune tau -> test -> figures (outputs/stage1/, git-ignored)
 scripts/stage1_boxes.py      Stage 1 boxes: boxes + crops for every flagged carton (outputs/stage1/boxes/)
+scripts/stage1_review.py     review sheets: seed / grown / dropped regions + boxes, 35 inference cartons (outputs/stage1/review/)
 scripts/export_for_labeling.py  writes data/labeling/ for CVAT
 scripts/eval_boxes.py        scores the boxes against data/labels/<set>/
 app/server.py, app/static/   demo web app, Stage 1 with boxes (python app/server.py -> http://127.0.0.1:9000)
 docs/labeling_guide.md       how to draw the labels (2 classes, box rules, CVAT steps)
 docs/figures/          figures used here and in the slides (pipeline_inference.png, pipeline_training.png, ...)
-slides/Carton_Defect_Inspection.pptx   presentation (course template, 25 slides; Stage 1 filled in, Stages 2 + 2.2 placeholders)
+slides/Carton_Defect_Inspection.pptx   presentation (course template, 26 slides; Stage 1 filled in, Stages 2 + 2.2 placeholders)
 slides/stage1_diagram.pptx            editable source of docs/figures/stage1_pipeline.png
 slides/pipeline_diagrams.pptx          editable source of the two pipeline diagrams
 ```
