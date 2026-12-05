@@ -216,6 +216,18 @@ flagged carton (score ≥ τ): patch map 93×136
 - **Run:**
   - `python scripts/stage1_boxes.py` writes `outputs/stage1/boxes/` (`boxes.csv` and one crop per box, the input of Stage 2), `docs/figures/stage1_boxes.png`, `docs/figures/stage1_boxes_v0_v1.png` and `docs/figures/stage1_hysteresis.png`;
   - `python scripts/eval_boxes.py --set tune` scores the boxes against the labels (metrics in §6).
+- **Results against the hand labels (2026-12-05; box settings fixed before the labels existed, test run once):**
+
+  | Set | Labelled defects | Inside a box ("found") | IoU ≥ 0.3 | Crops | Real / false | Share of carton sent |
+  |---|---|---|---|---|---|---|
+  | tune (22) | 261 (187 ink, 74 scratch) | 244 (93 %) | 65 % | 235 | 219 / 16 | 11 % |
+  | **test (25)** | 185 (109 ink, 76 scratch) | **179 (97 %)**; ink 98 %, scratch 95 % | 64 % | 194 | 173 / 21 | 7 % |
+
+  - Normal cartons: no false boxes (none is flagged).
+  - Missed defects are mostly tiny ink dots. Ink boxes are loose (IoU ≥ 0.3 only 44 % on test), which the "found" rule allows: Stage 2 sees the whole crop.
+  - The 21 false test crops are tape print, glare, the dark carton edge and faint scuffs, as expected for a recall-first rule.
+  - 5 test crops (15 tune) hold an ink mark and a scratch together.
+  - mAP@0.3 is 0.44 on test (0.57 tune); mAP@0.5 is low (0.08) because the boxes come from a coarse heat-map, not a detector.
 
 ![Stage 1 boxes](docs/figures/stage1_boxes.png)
 
@@ -262,6 +274,8 @@ Only Stage 1 is fitted, and only on normal images. Every other stage is set up f
    - `python scripts/export_for_labeling.py` writes the aligned images to `data/labeling/`.
    - Draw the boxes in CVAT on those aligned images, so every stage shares the coordinates.
    - Export as YOLO 1.1 into `data/labels/tune/` and `data/labels/test/`. These label files are tracked in git.
+   - Done on 2026-12-05: 446 boxes on the raw photos (`groundtruth_label.zip`). `python scripts/import_labels.py groundtruth_label.zip` moves them into the aligned carton with the same rotation and crop as preprocessing; the raw-photo files stay in `data/labels/raw_frame/`.
+   - `python scripts/export_stage2_package.py` writes `outputs/stage1_crops_for_stage2.zip` for Stages 2 and 2.2: the Stage-1 crops with real / false and types, one crop per labelled defect, and the labels.
    - Label the 22 tune images first. The 20 normal cartons need no labels.
 
 ### 5.1 Stage 1 — anomaly classification (unsupervised)
@@ -444,6 +458,8 @@ scripts/stage1_boxes.py      Stage 1 boxes: boxes + crops for every flagged cart
 scripts/stage1_review.py     review sheets: seed / grown / dropped regions + boxes, 35 inference cartons (outputs/stage1/review/)
 scripts/export_for_labeling.py  writes data/labeling/ for CVAT
 scripts/eval_boxes.py        scores the boxes against data/labels/<set>/
+scripts/import_labels.py     raw-photo labels (CVAT/YOLO zip) -> aligned-carton labels in data/labels/<set>/
+scripts/export_stage2_package.py  Stage-1 crops + real/false + types + labelled-defect crops -> outputs/stage1_crops_for_stage2.zip
 app/server.py, app/static/   demo web app, Stage 1 with boxes (python app/server.py -> http://127.0.0.1:9000)
 docs/labeling_guide.md       how to draw the labels (2 classes, box rules, CVAT steps)
 docs/figures/          figures used here and in the slides (pipeline_inference.png, pipeline_training.png, ...)

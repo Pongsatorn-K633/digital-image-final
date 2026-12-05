@@ -54,6 +54,8 @@ It is built for recall: a false box costs a Stage-2 check, a missed defect is lo
 ├── scripts/stage1_review.py       # review sheet: seed / grown / dropped regions + boxes, 35 inference cartons
 ├── scripts/export_for_labeling.py # aligned defect images for CVAT -> data/labeling/
 ├── scripts/eval_boxes.py          # score the Stage-1 boxes against the labels
+├── scripts/import_labels.py       # labels drawn on the raw photos -> aligned-carton labels
+├── scripts/export_stage2_package.py # crops + real/false + types -> zip for Stages 2 / 2.2
 ├── app/                    # demo web app (FastAPI server + one static page): Stage 1 with boxes
 ├── data/stage1/            # Stage-1 images by step (hard links to SKU1/, git-ignored)
 ├── data/labeling/          # images to label (generated, git-ignored)
@@ -138,7 +140,13 @@ python scripts/export_for_labeling.py       # 47 aligned defect images -> data/l
 # draw the boxes in CVAT (2 labels: scratch, ink), export YOLO 1.1 -> data/labels/tune/ and data/labels/test/
 python scripts/eval_boxes.py --set tune     # Stage-1 boxes vs the labels; add --draw to check by eye
 python scripts/eval_boxes.py --set test     # once, at the end, with the settings chosen on tune
+python scripts/export_stage2_package.py     # crops matched to the labels -> outputs/stage1_crops_for_stage2.zip
 ```
+
+Our labels were drawn on the raw photos, so they are first moved into the aligned carton:
+`python scripts/import_labels.py groundtruth_label.zip` (the raw-photo copies stay in `data/labels/raw_frame/`; after
+editing one of those, rerun it with `data/labels/raw_frame` as the source). Result on the 25 test cartons: 179 of 185
+labelled defects (97 %) lie inside a Stage-1 box; 173 of the 194 crops are real; normal cartons get no boxes.
 
 The rules for drawing boxes are in [docs/labeling_guide.md](docs/labeling_guide.md). The 20 normal cartons need no
 labels (they count as "no boxes"). `eval_boxes.py` reports defects found (≥ 50 % of a label inside one box), recall
