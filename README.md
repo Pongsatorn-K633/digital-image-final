@@ -52,6 +52,7 @@ It is built for recall: a false box costs a Stage-2 check, a missed defect is lo
 ├── scripts/stage1_patchcore.py    # Stage 1: fit, tune tau, test, figures
 ├── scripts/stage1_boxes.py        # Stage 1 boxes: boxes + crops for every flagged carton
 ├── scripts/stage1_review.py       # review sheet: seed / grown / dropped regions + boxes, 35 inference cartons
+├── scripts/stage1_compare.py      # Stage 1 experiment: golden template vs PatchCore vs AnomalyDINO
 ├── scripts/export_for_labeling.py # aligned defect images for CVAT -> data/labeling/
 ├── scripts/eval_boxes.py          # score the Stage-1 boxes against the labels
 ├── scripts/import_labels.py       # labels drawn on the raw photos -> aligned-carton labels
@@ -132,6 +133,18 @@ seeded region growing. About 31 ms per carton.
 
 To look at the result by eye, `python scripts/stage1_review.py` draws the seed, grown and dropped regions and the
 boxes for the 35 inference cartons in `outputs/stage1/review/`. It also writes `docs/figures/stage1_merge_tradeoff.png`.
+
+### Stage 1 comparison — classical vs two deep-learning methods
+
+```bash
+python scripts/stage1_compare.py            # golden template, PatchCore (saved run), AnomalyDINO; ~3 min on the GPU
+python scripts/stage1_compare.py --figures  # redraw docs/figures/stage1_compare_*.png only
+```
+
+Same split and rules for all three (fit on the 41 normals, τ and box lines from tune, test once, boxes vs the hand
+labels). AnomalyDINO uses the DINOv2 ViT-S/14 weights in the torch hub cache, loaded with `timm` (no hub code is run).
+On test all three reach carton AUROC 1.00; boxes: golden template 77 % of defects found, PatchCore + two lines 97 %,
+AnomalyDINO 99 % but 3.6 false boxes per carton. Results in `outputs/stage1/compare/` and project.md.
 
 ### Labels and box evaluation
 

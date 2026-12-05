@@ -167,7 +167,29 @@ It runs only on this computer.
   - Separating the two effects completely would need a few normal cartons from the second session.
 - **A perfect score means this data is easy for PatchCore. It doesn't mean the model is perfect.** There are only 35 test images, and most defective cartons here have several clear defects. The classical baseline, AnomalyDINO and the robustness tests (noise, blur, JPEG) will show how much margin there is.
 - **The test set has now been used once,** with default settings (no tuning). From now on, change settings only based on the tune set.
-- **Not done yet:** augmentation (§5.1), the golden-template baseline, AnomalyDINO, and the robustness tests.
+- **Not done yet:** augmentation (§5.1) and the robustness tests.
+
+### Stage 1 comparison: golden template vs PatchCore vs AnomalyDINO (2026-12-05)
+
+`python scripts/stage1_compare.py`: same split and same rules for all three (fit on the 41 fit normals, τ and the box
+lines from tune, test scored once; boxes scored against the hand labels). PatchCore's saved run is reused (no refit).
+
+| Method | Test AUROC | Caught / false alarms | Defects in a box | Scratch / ink found | Box precision | False boxes / carton | Carton sent | Fit · score / carton |
+|---|---|---|---|---|---|---|---|---|
+| Golden template (classical: Lab mean ± std, 8-px cells) | 1.00 | 25/25 · 0/10 | 77 % | 42/76 · 100/109 | 75 % | 2.1 | 3 % | 1 s · 29 ms |
+| PatchCore, one box line (V0) | 1.00 | 25/25 · 0/10 | 57 % | 23/76 · 83/109 | 77 % | 1.6 | 2 % | 81 s · 0.28 s |
+| **PatchCore, two box lines (V1, ours)** | 1.00 | 25/25 · 0/10 | **97 %** | 72/76 · 107/109 | **89 %** | **0.8** | 7 % | 81 s · 0.28 s |
+| AnomalyDINO (DINOv2 ViT-S/14, 980 × 672 → 48 × 70 tokens) | 1.00 | 25/25 · 0/10 | 99 % | 76/76 · 108/109 | 65 % | 3.6 | 13 % | 3 s · 81 ms |
+
+- All three are perfect at carton level, so that test does not separate them (session caveat above). PatchCore has
+  the smallest margin (test defects at 1.1–1.3 × τ).
+- The boxes decide: the golden template misses light scratches and turns print shifts into false boxes; AnomalyDINO's
+  14-px patches find nearly everything but are loose (IoU ≥ 0.3 only 31 %) and fire on tape / text print (23 false
+  boxes on C2__2054). PatchCore + two lines is the best balance; one line alone finds only 57 %.
+- IoU and mAP favour small tight boxes (golden, V0: mAP@0.3 0.74 / 0.70 vs 0.44 for V1); the cascade needs the defect
+  inside a crop, so "found" is the main box metric.
+- Figures: `docs/figures/stage1_compare_{scores,confusion,boxes,pros,cons}.png` (examples: pros C2__2048, 2031, 2052;
+  cons C2__2054, 2034, 2047).
 
 ### Stage 1 boxes — where to look on a flagged carton
 
@@ -238,15 +260,17 @@ flagged carton (score ≥ τ): patch map 93×136
 ### Stage 1 DL #2 (AnomalyDINO) — same idea, different features
 
 ```
-aligned image resized to 1092×742 (a multiple of the 14-px ViT patch)
-  → DINOv2 ViT-S/14 (frozen, 21 M params)
-  → 78×53 = 4,134 patch tokens × 384-d per image
-TRAIN:  41 normal images → ~170 k patch vectors = memory bank (small enough to keep all, no coreset)
-TEST:   each patch → cosine distance to the nearest memory-bank vector = anomaly map (78×53)
+aligned image resized to 980×672 (a multiple of the 14-px ViT patch)
+  → DINOv2 ViT-S/14 (frozen, 21 M params; local weights loaded with timm)
+  → 70×48 = 3,360 patch tokens × 384-d per image (last layer)
+TRAIN:  41 normal images → 137,760 patch vectors = memory bank (all kept, no coreset)
+TEST:   each patch → cosine distance to the nearest memory-bank vector = anomaly map (48×70)
         image score = mean of the top 1% patch distances   → compare with τ
 ```
 
-Trade-off to watch: a 14-px ViT patch at this size covers about 28 px of the aligned carton, while PatchCore's layer-2 patch covers about 16 px. If thin scratches are missed, try a larger input (e.g. 1456 × 994) or tiles.
+Result (above): carton AUROC 1.00 and the most defects inside a box (99 %), but a 14-px token covers about 31 px of
+the 2176-px aligned carton (PatchCore: 16 px), so its boxes are loose and it fires on print. A larger input or tiles
+could tighten them (not tried: tuning on test is not allowed, and the tune set would need its own run).
 
 ---
 

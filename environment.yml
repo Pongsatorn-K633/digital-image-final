@@ -24,6 +24,8 @@ dependencies:
       - --extra-index-url https://download.pytorch.org/whl/cu124
       - torch==2.6.0
       - torchvision==0.21.0
+      # Stage 1 comparison: AnomalyDINO builds DINOv2 ViT-S/14 with timm (scripts/stage1_compare.py)
+      - timm
       # Stage 1 demo web app (app/server.py)
       - fastapi
       - uvicorn
