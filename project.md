@@ -275,7 +275,7 @@ Only Stage 1 is fitted, and only on normal images. Every other stage is set up f
    - Draw the boxes in CVAT on those aligned images, so every stage shares the coordinates.
    - Export as YOLO 1.1 into `data/labels/tune/` and `data/labels/test/`. These label files are tracked in git.
    - Done on 2026-12-05: 446 boxes on the raw photos (`groundtruth_label.zip`). `python scripts/import_labels.py groundtruth_label.zip` moves them into the aligned carton with the same rotation and crop as preprocessing; the raw-photo files stay in `data/labels/raw_frame/`.
-   - `python scripts/export_stage2_package.py` writes `outputs/stage1_crops_for_stage2.zip` for Stages 2 and 2.2: the Stage-1 crops with real / false and types, one crop per labelled defect, and the labels.
+   - `python scripts/export_stage2_package.py` writes `outputs/stage1_crops_for_stage2.zip` for Stages 2 and 2.2: the Stage-1 crops sorted into `tune|test / real|false` folders (type in the file name: ink, scratch, ink+scratch) and one table `crops.csv`.
    - Label the 22 tune images first. The 20 normal cartons need no labels.
 
 ### 5.1 Stage 1 — anomaly classification (unsupervised)
@@ -459,7 +459,7 @@ scripts/stage1_review.py     review sheets: seed / grown / dropped regions + box
 scripts/export_for_labeling.py  writes data/labeling/ for CVAT
 scripts/eval_boxes.py        scores the boxes against data/labels/<set>/
 scripts/import_labels.py     raw-photo labels (CVAT/YOLO zip) -> aligned-carton labels in data/labels/<set>/
-scripts/export_stage2_package.py  Stage-1 crops + real/false + types + labelled-defect crops -> outputs/stage1_crops_for_stage2.zip
+scripts/export_stage2_package.py  Stage-1 crops sorted into tune|test / real|false (+ type) -> outputs/stage1_crops_for_stage2.zip
 app/server.py, app/static/   demo web app, Stage 1 with boxes (python app/server.py -> http://127.0.0.1:9000)
 docs/labeling_guide.md       how to draw the labels (2 classes, box rules, CVAT steps)
 docs/figures/          figures used here and in the slides (pipeline_inference.png, pipeline_training.png, ...)

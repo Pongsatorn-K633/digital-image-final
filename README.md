@@ -55,7 +55,7 @@ It is built for recall: a false box costs a Stage-2 check, a missed defect is lo
 ├── scripts/export_for_labeling.py # aligned defect images for CVAT -> data/labeling/
 ├── scripts/eval_boxes.py          # score the Stage-1 boxes against the labels
 ├── scripts/import_labels.py       # labels drawn on the raw photos -> aligned-carton labels
-├── scripts/export_stage2_package.py # crops + real/false + types -> zip for Stages 2 / 2.2
+├── scripts/export_stage2_package.py # crops sorted into real / false (+ type) -> zip for Stages 2 / 2.2
 ├── app/                    # demo web app (FastAPI server + one static page): Stage 1 with boxes
 ├── data/stage1/            # Stage-1 images by step (hard links to SKU1/, git-ignored)
 ├── data/labeling/          # images to label (generated, git-ignored)
@@ -140,7 +140,7 @@ python scripts/export_for_labeling.py       # 47 aligned defect images -> data/l
 # draw the boxes in CVAT (2 labels: scratch, ink), export YOLO 1.1 -> data/labels/tune/ and data/labels/test/
 python scripts/eval_boxes.py --set tune     # Stage-1 boxes vs the labels; add --draw to check by eye
 python scripts/eval_boxes.py --set test     # once, at the end, with the settings chosen on tune
-python scripts/export_stage2_package.py     # crops matched to the labels -> outputs/stage1_crops_for_stage2.zip
+python scripts/export_stage2_package.py     # crops in tune|test / real|false folders -> outputs/stage1_crops_for_stage2.zip
 ```
 
 Our labels were drawn on the raw photos, so they are first moved into the aligned carton:
