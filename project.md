@@ -37,6 +37,8 @@ No stage trains a detector. The boxes come from the Stage-1 heat-map, so we neve
 | `Cam2 Defect` | 22 | defective; boxes + types drawn by us | tuning every stage (τ, box rule, box check, type prompt) |
 | `Cam2 Test` | 25 | defective (confirmed); boxes + types drawn by us | final test, scored once |
 
+**Source:** a private dataset (SKU1), not public, so there is no dataset reference to cite. Criterion 1 only asks us to state where the data comes from (and cite it if public).
+
 All images are 24-bit BMP, 2448 × 2048 px, about 15 MB each (1.6 GB in total). `SKU1/` is git-ignored.
 
 ### What we found by looking at the data
@@ -242,7 +244,7 @@ flagged carton (score ≥ τ): patch map 93×136
 
   | Set | Labelled defects | Inside a box ("found") | IoU ≥ 0.3 | Crops | Real / false | Share of carton sent |
   |---|---|---|---|---|---|---|
-  | tune (22) | 261 (187 ink, 74 scratch) | 244 (93 %) | 65 % | 235 | 219 / 16 | 11 % |
+  | tune (22) | 262 (188 ink, 74 scratch) | 245 (94 %) | 65 % | 235 | 220 / 15 | 11 % |
   | **test (25)** | 185 (109 ink, 76 scratch) | **179 (97 %)**; ink 98 %, scratch 95 % | 64 % | 194 | 173 / 21 | 7 % |
 
   - Normal cartons: no false boxes (none is flagged).
@@ -298,8 +300,9 @@ Only Stage 1 is fitted, and only on normal images. Every other stage is set up f
    - `python scripts/export_for_labeling.py` writes the aligned images to `data/labeling/`.
    - Draw the boxes in CVAT on those aligned images, so every stage shares the coordinates.
    - Export as YOLO 1.1 into `data/labels/tune/` and `data/labels/test/`. These label files are tracked in git.
-   - Done on 2026-12-05: 446 boxes on the raw photos (`groundtruth_label.zip`). `python scripts/import_labels.py groundtruth_label.zip` moves them into the aligned carton with the same rotation and crop as preprocessing; the raw-photo files stay in `data/labels/raw_frame/`.
-   - `python scripts/export_stage2_package.py` writes `outputs/stage1_crops_for_stage2.zip` for Stages 2 and 2.2: the Stage-1 crops sorted into `tune|test / real|false` folders (type in the file name: ink, scratch, ink+scratch) and one table `crops.csv`.
+   - Done on 2026-12-05: 445 boxes on the raw photos (`groundtruth_label.zip`), plus 2 pen lines across the "PRODUCT OF" print that we added after a look at the crops (C2__1787 on 2026-12-05, C2__1786 on 2026-12-06; both tune, ink) = **447 labels**. `python scripts/import_labels.py groundtruth_label.zip` moves them into the aligned carton with the same rotation and crop as preprocessing; the raw-photo files stay in `data/labels/raw_frame/`, which is now the source (after an edit there: `python scripts/import_labels.py data/labels/raw_frame`).
+   - `python scripts/export_stage2_package.py` writes `outputs/stage1_crops_for_stage2.zip` for Stages 2 and 2.2: the Stage-1 crops sorted into `tune|test / real|false` folders (type in the file name: ink, scratch, ink+scratch), one table `crops.csv` (box on the aligned carton and on the original photo), and `overview/` (the original photo with every box drawn and numbered, plus the same boxes as YOLO labels).
+   - A crop counts as real only if it holds at least half of a label (or IoU ≥ 0.3). So a box over a small piece of a long labelled line stays "false" (tune: C2__1783 box 10, C2__1786 box 6), by choice, so the rule matches the "found" rule used for the box metrics.
    - Label the 22 tune images first. The 20 normal cartons need no labels.
 
 ### 5.1 Stage 1 — anomaly classification (unsupervised)
@@ -457,7 +460,7 @@ The literature review uses only papers from 2025 onward. The older methods we st
 ## 11. Open questions (need answers from the professor or the team)
 
 1. ~~Do the 25 test images have ground-truth labels?~~ **Answered:** all 25 are defective; we draw the boxes and types ourselves (§5.0). Still to confirm with the professor: is adding 10 held-out normal images to the test set OK?
-2. Criterion 1 says "public dataset". Does the provided SKU1 count, or should we also show a public set such as MVTec AD?
+2. ~~Criterion 1 says "public dataset"; does SKU1 count?~~ **Answered by the team:** the criterion means "state the data source, and cite it if it is public". SKU1 is private, and slide 3 says so.
 3. Is a paid API allowed (Stage 2 fallback, Stage 2.2), or must everything run on open-weight models? If not, the fallback becomes Qwen3-VL running locally.
 4. ~~Official defect-type list?~~ **Decided by the team:** 2 classes, scratch and ink (§2).
 
