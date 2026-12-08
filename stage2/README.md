@@ -16,7 +16,8 @@ and keeps it (**real defect**, label 1) or drops it (**false box**, label 0).
 ## Results
 
 **Test set (used once): 214 crops.** These are 176 real + 18 false boxes from the Stage-1 test cartons
-([test_crops/](test_crops/)) and 20 normal crops. A crop is *kept* when the method calls it a real defect.
+([test_crops/](test_crops/)) and 20 normal crops: random crops of defect-free carton areas, a check that
+Stage 2 does not flag plain cardboard. A crop is *kept* when the method calls it a real defect.
 
 | Method | Real kept (recall) | Negatives removed | Precision | F1 |
 |---|---|---|---|---|
@@ -79,8 +80,8 @@ cd ../../../..
 python stage2/score_test.py       # the table above, from the saved predictions
 ```
 
-The saved predictions are already in `outputs/`, so `score_test.py` also runs on its own. The 20 normal crops are not
-in the repository. Their State Classifier predictions are saved in `outputs/preds_normal_crop.csv`, and their WinCLIP+
+The saved predictions are already in `outputs/`, so `score_test.py` also runs on its own. The 20 normal crops are only
+random crops of defect-free areas, so their images are not in the repository. Their State Classifier predictions are saved in `outputs/preds_normal_crop.csv`, and their WinCLIP+
 scores, with those of all 214 crops, in `outputs/preds_winclip.csv`.
 
 A newer scikit-learn may warn that the model was saved with version 1.9.1. The predictions are the same.

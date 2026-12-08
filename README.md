@@ -32,7 +32,7 @@ All test numbers come from the same 35 test cartons (10 normal + 25 defective), 
 | Stage | Data | Result |
 |---|---|---|
 | 1 | 35 test cartons | carton AUROC **1.00** (0 / 10 normal cartons flagged); **179 / 185** labelled defects inside a box (97 %); 0.84 false boxes per defective carton |
-| 2 | 214 test crops: 176 real + 18 false from the Stage-1 test cartons + 20 normal | State Classifier: **176 / 176** real kept (recall 100 %), 13 / 38 negatives removed, F1 **0.93**. WinCLIP+ (oracle threshold): 153 / 176 kept, 33 / 38 removed, F1 0.92 |
+| 2 | 214 test crops: 176 real + 18 false from the Stage-1 test cartons + 20 random normal (defect-free) crops | State Classifier: **176 / 176** real kept (recall 100 %), 13 / 38 negatives removed, F1 **0.93**. WinCLIP+ (oracle threshold): 153 / 176 kept, 33 / 38 removed, F1 0.92 |
 | 2.2 | 173 real test crops (100 ink, 68 scratch, 5 both) | Gemini **87.9 %** (152 / 173); SigLIP 2: 59.0 % |
 
 Caveat for Stage 1: all normal photos come from one capture session and all defect photos from another, so part of
