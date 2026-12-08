@@ -76,7 +76,7 @@ Tie-breaker: a solid black marker/pen mark is **ink**; anything else is **scratc
 
 ![Inference pipeline](docs/figures/pipeline_inference.png)
 
-*All images in the diagram are real data. The editable source is `slides/pipeline_diagrams.pptx`.*
+*All images in the diagram are real data.*
 
 **How v2 differs from the original diagram, and why:**
 
@@ -131,7 +131,7 @@ Design choices to tune: backbone (WRN-50-2 vs ResNet-18), feature layers (2+3), 
 
 ![Stage 1 pipeline](docs/figures/stage1_pipeline.png)
 
-*Editable source: `slides/stage1_diagram.pptx`. Run the demo with `python scripts/stage1_patchcore.py` (see README).*
+*Run the demo with `python scripts/stage1_patchcore.py` (see README).*
 
 | Step | Data | Folder (`data/stage1/`) | Amount |
 |---|---|---|---|
@@ -490,7 +490,5 @@ scripts/export_stage2_package.py  Stage-1 crops sorted into tune|test / real|fal
 app/server.py, app/static/   demo web app, Stage 1 with boxes (python app/server.py -> http://127.0.0.1:9000)
 docs/labeling_guide.md       how to draw the labels (2 classes, box rules, CVAT steps)
 docs/figures/          figures used here and in the slides (pipeline_inference.png, pipeline_training.png, ...)
-slides/Carton_Defect_Inspection.pptx   presentation (course template, 26 slides; Stage 1 filled in, Stages 2 + 2.2 placeholders)
-slides/stage1_diagram.pptx            editable source of docs/figures/stage1_pipeline.png
-slides/pipeline_diagrams.pptx          editable source of the two pipeline diagrams
+slides/Carton_Defect_Inspection_10min_v3.pptx   the 10-minute talk deck (all three stages + appendix)
 ```

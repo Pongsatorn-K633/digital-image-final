@@ -5,7 +5,8 @@ const $ = (sel) => document.querySelector(sel);
 const num = (x) => (x == null ? "—" : Number(x).toLocaleString("en-US"));
 const f2 = (x) => (x == null ? "—" : Number(x).toFixed(2));
 const SVG = "http://www.w3.org/2000/svg";
-const C = { normal: "#257de0", defect: "#f47230", ink: "#1f2328", ink3: "#6f7680", line: "#d5d9de", bad: "#b91c1c" };
+const C = { normal: "#257de0", defect: "#f47230", ink: "#1f2328", ink3: "#6f7680", line: "#d5d9de", bad: "#b91c1c",
+  falsebox: "#d97706", found: "#16a34a", missed: "#c026d3" };
 
 let S = null;          // /api/state
 let tau = null;        // current threshold (slider)
@@ -198,8 +199,17 @@ function renderTune() {
     : "Per patch: no box lines yet (run scripts/stage1_patchcore.py once to save the patch maps).";
   $("#test-note").textContent = m
     ? `Final test with τ = ${f2(S.tau_saved)} (${m.n_normal} held-out normal + ${m.n_defect} defective, used once): ` +
-      `AUROC ${f2(m.auroc)} · ${m.tp} / ${m.n_defect} defects caught · ${m.fp} / ${m.n_normal} false alarms.`
+      `AUROC ${f2(m.auroc)} · ${m.tp} / ${m.n_defect} defective cartons caught · ${m.fp} / ${m.n_normal} false alarms.`
     : "";
+  const bt = S.box_test;
+  if (bt) {
+    const pc = bt.per_class || {}, cls = (c) => (pc[c] ? `${c} ${pc[c].found} / ${pc[c].n}` : null);
+    const found = Math.round(bt.found * bt.n_labels);
+    $("#test-note").textContent += ` Boxes on the same test cartons, against ${bt.n_labels} hand-labelled defects: ` +
+      `${found} / ${bt.n_labels} found (${Math.round(100 * bt.found)} %; ` + [cls("scratch"), cls("ink")].filter(Boolean).join(", ") +
+      `) · ${Math.round(100 * bt.precision)} % of the ${bt.n_boxes} boxes hold a real defect · ` +
+      `${f2(bt.false_boxes_per_defect_carton)} false boxes per defective carton · ${f2(bt.false_boxes_per_normal_carton)} per normal carton.`;
+  }
   updateTune();
 }
 
@@ -299,27 +309,45 @@ function renderBoxes() {
     el("span", { text: "Skipped: the carton is normal, so nothing is boxed or sent on." }, head);
     return;
   }
-  const n = r.boxes.length;
-  el("span", { text: `${n} suspect box${n === 1 ? "" : "es"} → each crop goes to Stage 2 (strict check), then Stage 2.2 (type)` }, head);
+  const n = r.boxes.length, L = r.labels;
+  el("span", { text: `${n} suspect box${n === 1 ? "" : "es"} → each crop goes to Stage 2 (real or false box?), then Stage 2.2 (ink, scratch or both)` }, head);
+  if (L) {  // a hand-labelled carton: compare with the labels, as in scripts/eval_boxes.py
+    const nf = L.filter((g) => g.found).length, nfalse = r.boxes.filter((b) => !b.real).length;
+    const sum = el("p", { class: "bx-sum" }, v);
+    sum.innerHTML = `Hand labels: <b>${nf} / ${L.length}</b> defects found` +
+      (nf < L.length ? ` (<b class="miss">${L.length - nf} missed</b>)` : "") +
+      ` · <b>${nfalse}</b> false box${nfalse === 1 ? "" : "es"} (no label inside)`;
+    const lg = el("p", { class: "bx-legend" }, v);
+    lg.innerHTML = `<i style="border-color:${C.bad}"></i>our box &nbsp; <i class="dash" style="border-color:${C.falsebox}"></i>false box` +
+      ` &nbsp; <i class="thin" style="border-color:${C.found}"></i>label, found &nbsp; <i style="border-color:${C.missed}"></i>label, missed`;
+  }
   const body = el("div", { class: "bx-body" }, v);
   const fig = el("figure", { class: "bx-fig" }, body);
   el("img", { src: r.images.aligned, alt: `Aligned carton ${r.name} with ${n} boxes` }, fig);
   const [W, H] = r.size;
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" }, fig);
-  r.boxes.forEach((b, i) => {
+  (L || []).forEach((l) => {  // labels under the boxes: thin green when found, thick magenta when missed
     const g = el("g", {}, svg);
-    el("title", { text: `Box ${i + 1}: peak ${b.score.toFixed(2)}, ${b.w} × ${b.h} px` }, g);
+    el("title", { text: `Label: ${l.name}, ${l.found ? "found" : "missed"}` }, g);
+    el("rect", { x: l.x, y: l.y, width: l.w, height: l.h, fill: "none", stroke: l.found ? C.found : C.missed,
+      "stroke-width": l.found ? 5 : 12 }, g);
+  });
+  r.boxes.forEach((b, i) => {
+    const col = b.real === false ? C.falsebox : C.bad;
+    const g = el("g", {}, svg);
+    el("title", { text: `Box ${i + 1}: peak ${b.score.toFixed(2)}, ${b.w} × ${b.h} px` + (b.real === false ? " · false box (no label inside)" : "") }, g);
     el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, fill: "none", stroke: "#fff", "stroke-width": 14 }, g);
-    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, fill: "none", stroke: C.bad, "stroke-width": 7 }, g);
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, fill: "none", stroke: col, "stroke-width": 7,
+      ...(b.real === false ? { "stroke-dasharray": "28 16" } : {}) }, g);
     const ty = b.y > 70 ? b.y - 8 : b.y + b.h + 62;
-    el("text", { x: b.x, y: ty, "font-size": 56, "font-weight": 700, fill: C.bad, stroke: "#fff", "stroke-width": 10,
+    el("text", { x: b.x, y: ty, "font-size": 56, "font-weight": 700, fill: col, stroke: "#fff", "stroke-width": 10,
       "paint-order": "stroke", text: String(i + 1) }, g);
   });
   const crops = el("div", { class: "bx-crops", role: "list", "aria-label": "Crops sent to Stage 2" }, body);
   r.boxes.forEach((b, i) => {
     const f = el("figure", { role: "listitem" }, crops);
     el("img", { src: b.crop, alt: `Crop ${i + 1} of ${r.name}` }, f);
-    el("figcaption", { text: `${i + 1} · peak ${b.score.toFixed(2)}` }, f);
+    el("figcaption", { text: `${i + 1} · peak ${b.score.toFixed(2)}` + (b.real === false ? " · false" : "") }, f);
   });
   const k = r.box_rule;
   el("p", { class: "bx-note", text: `Box lines from step 2 (10 tune normals, no labels): keep regions above ${k.grow.toFixed(2)} ` +

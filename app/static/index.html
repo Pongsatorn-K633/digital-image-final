@@ -138,7 +138,8 @@
 
   <footer class="wrap foot">
     <p>Stage 1 outputs one decision per carton: <b>normal</b> (counted as Negative) or <b>anomaly</b>. For an anomaly,
-      Stage 1 also turns the red map into boxes, and each box crop goes to Stage 2, which keeps only real defects.
+      Stage 1 also turns the red map into boxes, and each box crop goes to Stage 2 (is the box a real defect?), then
+      Stage 2.2 (ink, scratch or both). Stages 2 and 2.2 are not part of this demo.
       Method: Roth et al., “Towards Total Recall in Industrial Anomaly Detection” (PatchCore), CVPR 2022.
       Code: <code>src/patchcore.py</code>, <code>src/boxes.py</code>, <code>app/server.py</code>.</p>
   </footer>

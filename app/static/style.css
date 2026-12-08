@@ -169,6 +169,12 @@ input[type="range"] { width: 100%; accent-color: var(--tune); height: 28px; marg
   border-radius: 6px; }
 .bx-crops figcaption { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .bx-note { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+.bx-sum { margin-top: 8px; font-size: 14px; }
+.bx-sum .miss { color: #c026d3; }
+.bx-legend { margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+.bx-legend i { display: inline-block; width: 18px; height: 11px; margin-right: 5px; vertical-align: -1px; border: 3px solid; border-radius: 2px; }
+.bx-legend i.dash { border-style: dashed; }
+.bx-legend i.thin { border-width: 2px; }
 
 .foot { padding: 14px 0 32px; color: var(--ink-3); font-size: 13px; }
 

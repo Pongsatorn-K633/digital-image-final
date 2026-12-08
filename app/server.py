@@ -9,7 +9,8 @@ The page walks through the three Stage-1 steps:
   2 TUNE     the thresholds: per carton, tau on 10 normal + 22 defect cartons (move it and watch the
              trade-off); per patch, the two box lines from the 10 tune normals (src/boxes.py)
   3 INSPECT  pick a test carton or upload a photo -> original, aligned, heat-map, score vs tau,
-             and for a flagged carton the boxes + the crops that go on to Stage 2
+             and for a flagged carton the boxes + the crops that go on to Stage 2; for a labelled
+             carton the hand labels too (found / missed) and which boxes hold no label (false boxes)
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from patchcore import PatchCore, heat_overlay  # noqa: E402  (imports Pillow before torchvision)
 from boxes import box_settings, boxes_from_map  # noqa: E402
+from box_eval import cover, iou, read_yolo_labels  # noqa: E402
 from preprocess import find_carton, preprocess  # noqa: E402
 from split import STAGE1_GROUPS, load_split, make_stage1_folders, stage1_group, stage1_path  # noqa: E402
 
@@ -78,6 +80,12 @@ def load_saved():
 load_saved()
 METRICS = _read_json(os.path.join(OUT, "metrics.json"), {})
 SCORES = _read_scores()
+BOX_EVAL = _read_json(os.path.join(OUT, "boxes", "eval_test_v1.json"), None)  # from scripts/eval_boxes.py --set test
+LABELS: dict = {}  # hand-drawn boxes (aligned-carton pixels) for the defect cartons, data/labels/<set>/
+for _set in ("tune", "test"):
+    _d = os.path.join(ROOT, "data", "labels", _set)
+    if os.path.isdir(_d):
+        LABELS.update(read_yolo_labels(_d, ROWS)[0])
 
 
 # ---- helpers --------------------------------------------------------------------------------
@@ -133,9 +141,19 @@ def inspect(raw: np.ndarray, name: str, truth: str | None, source: str) -> dict:
             c = full[max(b["y"] - pad, 0):b["y"] + b["h"] + pad, max(b["x"] - pad, 0):b["x"] + b["w"] + pad]
             boxes.append(dict(b, crop=data_url(c, min(240, c.shape[1]))))
         t_box = time.perf_counter() - t3
+    # hand labels (known cartons only), matched as in src/box_eval.py: a label is found when half of it lies
+    # inside one box; a box is real when it overlaps a label (IoU >= 0.3) or holds half of one
+    labels = None
+    if name in LABELS and source != "your upload":
+        gts = LABELS[name]
+        labels = [dict(x=g["x"], y=g["y"], w=g["w"], h=g["h"], name=g["name"],
+                       found=any(cover(g, b) >= 0.5 for b in boxes)) for g in gts]
+        for b in boxes:
+            b["real"] = any(iou(b, g) >= 0.3 or cover(g, b) >= 0.5 for g in gts)
     return dict(name=name, source=source, truth=truth, score=score, tau_outline=tau,
                 seconds=dict(preprocess=t1 - t0, model=t2 - t1, boxes=t_box if cfg else None),
-                boxes=boxes, box_rule=cfg and {k: cfg[k] for k in ("seed", "grow", "merge_px", "seed_pct", "grow_pct")},
+                boxes=boxes, labels=labels,
+                box_rule=cfg and {k: cfg[k] for k in ("seed", "grow", "merge_px", "seed_pct", "grow_pct")},
                 size=[full.shape[1], full.shape[0]],
                 images=dict(original=data_url(raw, 640), aligned=data_url(a), heat=data_url(heat)))
 
@@ -166,6 +184,9 @@ def state():
         tune=[point(r) for r in pick("tune")],
         test=[point(r) for r in pick("test")],
         test_metrics=METRICS.get("test"),
+        box_test=BOX_EVAL and {k: BOX_EVAL.get(k) for k in (
+            "n_defect_cartons", "n_normal_cartons", "n_labels", "n_boxes", "found", "precision",
+            "false_boxes_per_defect_carton", "false_boxes_per_normal_carton", "per_class")},
         box=STATE["box"] and {k: STATE["box"][k] for k in ("seed", "grow", "merge_px", "seed_pct", "grow_pct")},
         rebuild=REBUILD,
     )
