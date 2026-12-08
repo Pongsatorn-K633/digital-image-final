@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบรอยความเสียหายบนผิวหน้ากระดาษลูกฟูก โดยมีการหลุดลอกของผิวกราฟต์สีน้ำตาล เผยให้เห็นเนื้อกระดาษชั้นในสีเทาและรอยฉีกขาดของเส้นใย\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "o-oUa8qqBKqvytMPjdPCgAs",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 82,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1855,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1120
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1937,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:55:00 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1494",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบรอยความเสียหายบนผิวหน้ากระดาษลูกฟูก โดยมีการหลุดลอกของผิวกราฟต์สีน้ำตาล เผยให้เห็นเนื้อกระดาษชั้นในสีเทาและรอยฉีกขาดของเส้นใย\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqMBCqABAVjVB3v-toBlaP97UrIiZo4Dwl9UGi-oyZ9KCAaGtRBdiKy2KXKFeYU48loafPKn1c7TaSUa3qcKpXSMVpft81o31hEFW_MoUl8LTdc_Bg2umxXlByypjM4e_l_nq5HkKPEo29ZbUVsI4zdGrljEG3D5XIkf3WMQqFOnMDaUCU3jP5S40vk46ogTwJiSWx5sZ1mQ0jXodB5PUM9d_QOmSg=="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "o-oUa8qqBKqvytMPjdPCgAs",
+    "usage_metadata": {
+      "candidates_token_count": 82,
+      "prompt_token_count": 1855,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1120
+        }
+      ],
+      "total_token_count": 1937
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบรอยความเสียหายบนผิวหน้ากระดาษลูกฟูก โดยมีการหลุดลอกของผิวกราฟต์สีน้ำตาล เผยให้เห็นเนื้อกระดาษชั้นในสีเทาและรอยฉีกขาดของเส้นใย",
+      "needs_review": false
+    }
+  }
+}

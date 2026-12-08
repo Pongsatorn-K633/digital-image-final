@@ -1,0 +1,13 @@
+filename,anomaly_score,text_score,visual_ref_score,prediction,actual
+defect_001.png,0.95251,0.98878,0.92833,defect,1
+defect_002.png,0.9429,0.99433,0.90861,defect,1
+defect_003.png,0.55205,0.85593,0.34946,normal,0
+defect_004.png,0.97831,0.99581,0.96664,defect,1
+defect_005.png,0.75043,0.91705,0.63935,normal,1
+defect_006.png,0.58145,0.88713,0.37765,normal,0
+defect_007.png,0.95599,0.96922,0.94716,defect,1
+defect_008.png,0.89508,0.95859,0.85274,normal,0
+defect_009.png,0.99327,0.99936,0.98922,defect,1
+defect_010.png,0.97715,0.9926,0.96685,defect,1
+defect_011.png,0.63073,0.9002,0.45108,normal,0
+defect_012.png,0.97955,0.95257,0.99753,defect,1

@@ -11,10 +11,9 @@ _local/
 *.env
 secrets*
 
-# Data, outputs and model weights
+# Data and model weights (stage1/.gitignore also keeps stage1/outputs/ out)
 SKU1/
 *.bmp
-outputs/
 *.pt
 *.pth
 *.ckpt
@@ -37,3 +36,9 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Stage 2 caches (rebuilt on every run)
+feature_cache/
+augmented_normals/
+.winclip_cache/
+all_candidate_overlays/

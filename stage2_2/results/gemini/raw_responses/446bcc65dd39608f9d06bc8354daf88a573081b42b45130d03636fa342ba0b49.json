@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบรอยหมึกสีดำทึบเป็นวงอยู่บริเวณตรงกลางทับบนตัวอักษร ซึ่งเป็นคราบสีที่ถูกเติมเข้ามาโดยไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "RuwUa_qKOpDfytMPtryK-QI",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 78,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1823,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1088
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1901,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:02:18 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=19222",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบรอยหมึกสีดำทึบเป็นวงอยู่บริเวณตรงกลางทับบนตัวอักษร ซึ่งเป็นคราบสีที่ถูกเติมเข้ามาโดยไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqMBCqABAVjVB3ummmDC4vRxg3aiGEOh4vQ5KyNJ63neKjcX9FTZ4yBmK4BTREIzAgla3b5Vbfd5dXcgt8D7I3nCwdwCeBsjqWLr9jdaXaq9vK8VVsYkVNcEgp9elgi1RxKiUEUwA3iiSIfghsF7yCXi8O0YU1TZU3dBLSaP_LD4ASLMWUin02W8EIuzgZAiN73fZp02QLyvEBZJ2ELbSHgxBzMHNA=="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "RuwUa_qKOpDfytMPtryK-QI",
+    "usage_metadata": {
+      "candidates_token_count": 78,
+      "prompt_token_count": 1823,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1088
+        }
+      ],
+      "total_token_count": 1901
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "ink",
+      "reason": "พบรอยหมึกสีดำทึบเป็นวงอยู่บริเวณตรงกลางทับบนตัวอักษร ซึ่งเป็นคราบสีที่ถูกเติมเข้ามาโดยไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ",
+      "needs_review": false
+    }
+  }
+}

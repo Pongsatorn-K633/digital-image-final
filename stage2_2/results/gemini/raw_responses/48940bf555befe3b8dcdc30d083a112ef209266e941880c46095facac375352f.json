@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"both\",\n  \"reason\": \"พบคราบหมึกสีดำทึบเป็นขีดทางด้านซ้าย และพบรอยบุบพร้อมผิวการ์ดบอร์ดฉีกขาดเป็นร่องทางด้านขวา\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "s-0Ua9HvL_Gq5NoPm9u3qAs",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 68,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1801,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1066
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1869,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:08:04 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1303",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"both\",\n  \"reason\": \"พบคราบหมึกสีดำทึบเป็นขีดทางด้านซ้าย และพบรอยบุบพร้อมผิวการ์ดบอร์ดฉีกขาดเป็นร่องทางด้านขวา\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3tFVX650CnMhI8juWJowkVtMuSzxDGSXPBTuVmoRj3eXls7M31CWgb0dJ8dyNyFZ8_9LorVXMPkj91s-pim6y2F8q-NvwWyRWbGP9rhx2hW4TWETb3EP4g2CZXenXkJBwJ25BRFWrE1shULCWYAe1Q2IBogwpGjYymx7SzDjybtgI2CcujvBFPK2hYVR-d7ZSqTfi2h3-vxKH2Bym4="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "s-0Ua9HvL_Gq5NoPm9u3qAs",
+    "usage_metadata": {
+      "candidates_token_count": 68,
+      "prompt_token_count": 1801,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1066
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1869
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "both",
+      "reason": "พบคราบหมึกสีดำทึบเป็นขีดทางด้านซ้าย และพบรอยบุบพร้อมผิวการ์ดบอร์ดฉีกขาดเป็นร่องทางด้านขวา",
+      "needs_review": false
+    }
+  }
+}

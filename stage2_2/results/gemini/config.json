@@ -1,0 +1,35 @@
+{
+  "source_sha256": "73ba68979e7aeb3d21d8274c25b59e2083832fe3f00ec87f09f0b214643721a1",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "You are inspecting a crop of a brown cardboard package for defect TYPE.\nThe allowed labels are exactly ink, scratch, both. There is no other/normal class.\nUse only visible image evidence. Inspect the entire crop, including its borders.\n\nFirst assess two different kinds of evidence independently:\nINK evidence: unwanted pigment deposited on the surface, such as a solid dark\nmarker stroke, droplet, blot, or smear. Look for a recognizable pigment mark,\nnot just a region that is darker than its surroundings. Ink may lie on intact\ncardboard or overlap a damaged region. Regular printed letters, numbers, logos\nand the normal printed design on packing tape are not unwanted ink defects.\nSCRATCH evidence: physical disruption of the cardboard surface, such as peeling,\nscraping, abrasion, a torn groove, exposed fibers, loss of the brown top layer,\nor a lifted/crumpled flap of paper. A damaged region can be broad or narrow,\nand need not be a straight line. Look for material/texture disruption, not\nmerely the outline of a dark mark or ordinary cardboard grain.\n\nImportant distinction for this cardboard:\n- A peeled brown surface often exposes GRAY or BLUE-GRAY fibrous paper below.\n  That exposed paper is scratch evidence, not automatically an ink stain.\n- Dark edges, dark streaks within exposed fibers, mottled gray areas, and\n  shadows inside a tear/groove can all belong to ONE physical scratch.\n  Do not count the same damaged texture twice as scratch AND ink.\n- A dark narrow line following a jagged tear with raised paper edges may be\n  a groove/shadow; a smooth deposited pigment stroke is different evidence.\n- A crisp or irregular edge on an ink blot is not by itself torn cardboard.\n- Color alone is insufficient. Also do not ignore a clear ink mark merely\n  because it is small, or a clear scratch because it touches the crop border.\n\nDecision rules:\n1. Clear physical surface damage without independently supported unwanted\n   pigment -> scratch. Gray exposed paper plus a dark torn rim still fits scratch.\n2. Clear unwanted pigment without independently supported physical surface\n   damage -> ink. Normal paper grain under a marker stroke still fits ink.\n3. Choose both ONLY when you can point to a positive visual cue for EACH type:\n   an unwanted pigment mark AND physical surface damage. The cues may be in\n   separate places or overlap; they do not have to be spatially separate.\n   Examples include an ink droplet plus a peeled patch, or a pigment stroke\n   plus a torn/lifted paper flap. One type need not be as large as the other.\n4. If one type is clear but the second is only suspected, choose the clear\n   single type and set needs_review=true. Do not use both as a hedge for\n   uncertainty between ink and scratch. If neither type is clear, select the\n   best-supported allowed label and set needs_review=true; do not invent evidence.\n5. When the label is visually well supported, set needs_review=false.\n\nReturn only the requested JSON fields: predicted_class, reason, needs_review.\nWrite reason briefly in Thai, describing the visible cue and its location.\nFor both, mention the ink cue AND the physical-damage cue separately.\nFor scratch with gray/dark exposed material, explain that the color belongs\nto the damaged surface when that is the observed evidence; do not invent ink.\nDo not provide confidence percentages.\n",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "predicted_class": {
+        "type": "string",
+        "enum": [
+          "ink",
+          "scratch",
+          "both"
+        ]
+      },
+      "reason": {
+        "type": "string"
+      },
+      "needs_review": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "predicted_class",
+      "reason",
+      "needs_review"
+    ],
+    "additionalProperties": false
+  },
+  "max_output_tokens": 8192,
+  "preprocess": "native-size-exif-rgb-white-alpha-png-v1",
+  "version": 2,
+  "evaluation_version": "filename-suffix-three-class-v1",
+  "request_interval_seconds": 5
+}

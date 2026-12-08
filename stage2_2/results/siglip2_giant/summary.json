@@ -1,0 +1,29 @@
+{
+  "total_crops": 173,
+  "classified": 173,
+  "errors": 0,
+  "pending": 0,
+  "unlabeled_count": 0,
+  "evaluated_count": 173,
+  "correct_count": 102,
+  "incorrect_count": 71,
+  "accuracy": 0.5895953757225434,
+  "macro_f1": 0.2696741854636591,
+  "balanced_accuracy": 0.34313725490196073,
+  "coverage": 1.0,
+  "all_images_classified": true,
+  "all_images_evaluated": true,
+  "class_counts": {
+    "ink": 166,
+    "scratch": 2,
+    "both": 5
+  },
+  "needs_review": 16,
+  "stop_reason": "finished_selected_images",
+  "inference_attempts_this_run": 173,
+  "total_saved_inference_seconds": 16.559819209999944,
+  "ground_truth_source": "Filename suffix: _ink / _scratch / _ink+scratch / _both",
+  "accuracy_definition": "Exact matches / successful predictions with recognized filename ground truth.",
+  "macro_f1_definition": "Arithmetic mean over ink/scratch/both; undefined per-class F1 contributes zero; no evaluated rows -> null.",
+  "score_warning": "Sigmoid image-text matching scores are not calibrated class probabilities; they need not sum to 1."
+}

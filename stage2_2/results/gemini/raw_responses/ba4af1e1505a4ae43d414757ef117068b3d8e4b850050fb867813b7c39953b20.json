@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบคราบหมึกสีดำทึบเลอะทับอยู่บริเวณขอบของตัวอักษรสีน้ำเงินบนกล่อง\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "nesUa7akMMjf0_gP66OU6Q8",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 57,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1823,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1088
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1880,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:59:11 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1807",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบคราบหมึกสีดำทึบเลอะทับอยู่บริเวณขอบของตัวอักษรสีน้ำเงินบนกล่อง\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3uObhZlEQl2La9PpKWtoKrJYsmJsPgVcoqVD8uYlAkuc842H4ywadmLuW6MFv_6VykxRJq1HW5D4Dwp_8Bh1xJUnVfUnluUStLwmFCNbKQ4dD5LrzokCtT1WX8l3GYQ9PHFm6EYJi7siFXQq529UxqPKzzEB0wBIay-NgppoUdDsTfHK8KflD_rnvV3K5RegmMp0yV5gEdppOIR3_s="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "nesUa7akMMjf0_gP66OU6Q8",
+    "usage_metadata": {
+      "candidates_token_count": 57,
+      "prompt_token_count": 1823,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1088
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1880
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "ink",
+      "reason": "พบคราบหมึกสีดำทึบเลอะทับอยู่บริเวณขอบของตัวอักษรสีน้ำเงินบนกล่อง",
+      "needs_review": false
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "model": {
+    "n": 187,
+    "threshold": 0.2560437321662903,
+    "accuracy": 0.9518716577540107,
+    "balanced_accuracy": 0.9264097744360902,
+    "precision_defect": 0.9735099337748344,
+    "recall_defect": 0.9671052631578947,
+    "specificity_normal": 0.8857142857142857,
+    "f1_defect": 0.9702970297029703,
+    "roc_auc": 0.9612781954887218,
+    "pr_auc": 0.9900386026025869,
+    "tn": 31,
+    "fp": 4,
+    "fn": 5,
+    "tp": 147
+  },
+  "winclip_baseline": {
+    "n": 187,
+    "threshold": 0.5,
+    "accuracy": 0.8502673796791443,
+    "balanced_accuracy": 0.874906015037594,
+    "precision_defect": 0.9769230769230769,
+    "recall_defect": 0.8355263157894737,
+    "specificity_normal": 0.9142857142857143,
+    "f1_defect": 0.900709219858156,
+    "roc_auc": 0.8749060150375939,
+    "pr_auc": 0.9499347788434476,
+    "tn": 32,
+    "fp": 3,
+    "fn": 25,
+    "tp": 127
+  },
+  "winclip_score_auc": {
+    "anomaly_score": 0.9242481203007518,
+    "text_score": 0.7783834586466166,
+    "visual_ref_score": 0.9227443609022556
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบคราบสีดำลักษณะเป็นรอยเปื้อนหรือหยดหมึกปรากฏอยู่บนผิวกล่องกระดาษ โดยไม่มีร่องรอยความเสียหายทางกายภาพของเนื้อกระดาษ เช่น การฉีกขาดหรือรอยขูดขีด\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "TO0Ua8uALvSxytMPt6ewkAs",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 83,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1820,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1085
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1903,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:06:22 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1408",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบคราบสีดำลักษณะเป็นรอยเปื้อนหรือหยดหมึกปรากฏอยู่บนผิวกล่องกระดาษ โดยไม่มีร่องรอยความเสียหายทางกายภาพของเนื้อกระดาษ เช่น การฉีกขาดหรือรอยขูดขีด\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3tgUTB7CPB2PKs26YjOwweO6cQD8hbW2bJH56RVQAbN65jlzU_L5gYdkgj3cUspQVShCv4yPcPd1vvlt6UOqmOyr21QmSz91ol9pPusB7izBt7zaz9pO9oSVOy4Se3PqmfmVE9nSGiNVybodGW1wuWqItlu-B8KBhgbmh0Fjw-FS8vuzm8ySN_cKOjCEEbhzX_bqVfG8rfXrIh6cgs="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "TO0Ua8uALvSxytMPt6ewkAs",
+    "usage_metadata": {
+      "candidates_token_count": 83,
+      "prompt_token_count": 1820,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1085
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1903
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "ink",
+      "reason": "พบคราบสีดำลักษณะเป็นรอยเปื้อนหรือหยดหมึกปรากฏอยู่บนผิวกล่องกระดาษ โดยไม่มีร่องรอยความเสียหายทางกายภาพของเนื้อกระดาษ เช่น การฉีกขาดหรือรอยขูดขีด",
+      "needs_review": false
+    }
+  }
+}

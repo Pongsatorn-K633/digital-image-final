@@ -1,0 +1,1 @@
+﻿source_image,box_number,ground_truth_raw,ground_truth,label_status,is_correct,evaluation_status,source_image_folder,input_crop,relative_crop,status,predicted_class,reason,needs_review,output_path,error,model_requested,model_returned,input_sha256,width,height,prompt_token_count,candidates_token_count,thoughts_token_count,total_token_count,timestamp_utc

@@ -1,0 +1,32 @@
+{
+  "model_id": "google/siglip2-giant-opt-patch16-384",
+  "model_revision": "a713301b217d38485fb2204c808367d10bc3cc40",
+  "dtype": "float16",
+  "class_prompts": {
+    "ink": [
+      "This is a photo of a dark ink stain deposited on the intact paper surface of a cardboard box.",
+      "This is a photo of black marker strokes or ink droplets on brown cardboard with intact paper fibers.",
+      "This is a photo of an unwanted ink blot or smear on the surface of a cardboard package."
+    ],
+    "scratch": [
+      "This is a photo of a peeled scratch on cardboard exposing gray fibrous paper with ragged torn edges.",
+      "This is a photo of scraped cardboard with a gray exposed layer and dark shadows inside the torn groove.",
+      "This is a photo of physical damage to cardboard: torn paper, raised fibers, or a lifted and crumpled paper flap."
+    ],
+    "both": [
+      "This is a photo of both an ink stain and a physical scratch on a cardboard box.",
+      "This is a photo of dark ink droplets or marker strokes together with peeled cardboard exposing gray fibers.",
+      "This is a photo of ink deposited on a cardboard package together with a torn groove or a lifted paper flap."
+    ]
+  },
+  "review_cosine_margin": 0.01,
+  "source_sha256": "73ba68979e7aeb3d21d8274c25b59e2083832fe3f00ec87f09f0b214643721a1",
+  "algorithm": "normalized-mean-text-prototypes-v1",
+  "workflow_version": 1,
+  "preprocess": "official-384-square-exif-rgb-white-alpha",
+  "package_versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "Pillow": "13.0.0"
+  }
+}

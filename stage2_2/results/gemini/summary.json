@@ -1,0 +1,25 @@
+{
+  "total_crops": 173,
+  "classified": 173,
+  "errors": 0,
+  "pending": 0,
+  "unlabeled_count": 0,
+  "evaluated_count": 173,
+  "correct_count": 152,
+  "incorrect_count": 21,
+  "accuracy": 0.8786127167630058,
+  "coverage": 1.0,
+  "all_images_classified": true,
+  "all_images_evaluated": true,
+  "class_counts": {
+    "ink": 79,
+    "scratch": 87,
+    "both": 7
+  },
+  "needs_review": 0,
+  "stop_reason": "finished_selected_images",
+  "api_attempts_this_run": 173,
+  "ground_truth_source": "filename suffix (_ink, _scratch, _ink+scratch; _both also accepted)",
+  "accuracy_definition": "Exact three-class matches / successful predictions with recognized filename labels",
+  "evaluation_scope": "Defect-crop classification only; not defect detection or false-positive rejection."
+}

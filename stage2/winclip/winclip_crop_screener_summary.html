@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>winclip_crop_screener.py — Summary</title>
+<style>
+  :root { --bg:#fafafa; --fg:#1d1d1f; --muted:#6b6b70; --card:#fff; --line:#e3e3e8; --accent:#2f6fed; --warn:#b45309; --warnbg:#fef3c7; --code:#f0f0f4; --ok:#1f7a3d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16161a; --fg:#ececf0; --muted:#9a9aa3; --card:#1f1f25; --line:#32323a; --accent:#7aa2ff; --warn:#fbbf24; --warnbg:#3a2f12; --code:#2a2a32; --ok:#6cc58a; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:1.8rem; margin:0 0 4px; }
+  h2 { font-size:1.25rem; margin:38px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  h3 { font-size:1.02rem; margin:20px 0 6px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:12px 0; }
+  code { background:var(--code); padding:1px 6px; border-radius:4px; font-size:.9em; }
+  pre { background:var(--code); padding:12px 14px; border-radius:8px; overflow-x:auto; }
+  pre code { padding:0; background:none; }
+  table { border-collapse:collapse; width:100%; margin:10px 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--code); }
+  .tbl { overflow-x:auto; }
+  .warn { background:var(--warnbg); border-left:4px solid var(--warn); padding:10px 14px; border-radius:6px; margin:12px 0; }
+  .steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+  .steps li { counter-increment:s; display:grid; grid-template-columns:34px 1fr; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .steps li:first-child { border-top:0; }
+  .steps li::before { content:counter(s); width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:600; font-size:.9rem; }
+  .steps b { display:block; }
+  .steps span { color:var(--muted); }
+  svg text { fill:currentColor; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>winclip_crop_screener.py</h1>
+<p class="sub">Classifies pre-cropped candidate images as <b>normal</b> or <b>defect</b> using CLIP text prompts plus a few-shot reference bank (WinCLIP+ idea). File: <code>winclip_program/winclip_crop_screener.py</code>. It is the default classifier of <code>scripts/run_defect_pipeline.py</code> (see section 9).</p>
+
+<h2>1. What it does</h2>
+<div class="card">
+  <p>Input: a few <b>full-resolution normal</b> images (the reference) and a folder of <b>small candidate crops</b> (e.g. regions flagged by another detector).
+  Output: a CSV with one anomaly score and one label per crop, plus optional folders for quick human review.</p>
+  <p>It is a <b>standalone</b> script. It uses <code>open_clip</code> directly and does <b>not</b> import the repo's <code>WinClipAD</code>, because the repo model is built for whole-image anomaly maps, not for single small crops.</p>
+</div>
+
+<h2>2. How the score is made</h2>
+<div class="card">
+<svg viewBox="0 0 820 250" width="100%" role="img" aria-label="Pipeline diagram">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.4">
+    <rect x="10" y="10" width="190" height="52" rx="8"/><rect x="10" y="95" width="190" height="52" rx="8"/><rect x="10" y="180" width="190" height="52" rx="8"/>
+    <rect x="270" y="10" width="200" height="52" rx="8"/><rect x="270" y="95" width="200" height="52" rx="8"/><rect x="270" y="180" width="200" height="52" rx="8"/>
+    <rect x="540" y="52" width="130" height="52" rx="8"/><rect x="540" y="140" width="130" height="52" rx="8"/>
+    <rect x="700" y="96" width="110" height="58" rx="8"/>
+    <path d="M200 36 H270" marker-end="url(#a)"/><path d="M200 121 H270" marker-end="url(#a)"/><path d="M200 206 H270" marker-end="url(#a)"/>
+    <path d="M470 36 L540 70" marker-end="url(#a)"/><path d="M470 121 L540 92" marker-end="url(#a)"/><path d="M470 121 L540 160" marker-end="url(#a)"/><path d="M470 206 L540 176" marker-end="url(#a)"/>
+    <path d="M670 78 L700 114" marker-end="url(#a)"/><path d="M670 166 L700 136" marker-end="url(#a)"/>
+  </g>
+  <g font-size="12" text-anchor="middle">
+    <text x="105" y="32">Object name</text><text x="105" y="48" class="muted">"cardboard carton"</text>
+    <text x="105" y="117">Full-res normal refs</text><text x="105" y="133" class="muted">2–3 images</text>
+    <text x="105" y="202">Candidate crops</text><text x="105" y="218" class="muted">any size, recursive</text>
+    <text x="370" y="32">Prompt ensemble</text><text x="370" y="48" class="muted">normal vs anomalous</text>
+    <text x="370" y="117">Sliding windows → bank</text><text x="370" y="133" class="muted">crop-sized, multi-scale</text>
+    <text x="370" y="202">CLIP embedding</text><text x="370" y="218" class="muted">resized to 240×240</text>
+    <text x="605" y="74">text_score</text><text x="605" y="90" class="muted">P(anomalous)</text>
+    <text x="605" y="162">visual_ref_score</text><text x="605" y="178" class="muted">distance to bank</text>
+    <text x="755" y="122">anomaly</text><text x="755" y="138">score</text>
+  </g>
+</svg>
+</div>
+
+<h3>Text score (zero-shot)</h3>
+<p>Prompts are built as <i>state</i> × <i>template</i>, averaged per side and L2-normalised. A crop's text score is the softmax probability of the <b>anomalous</b> side (logit scale from the model, about 100).</p>
+<ul>
+  <li><b>Normal states:</b> flawless, perfect, unblemished, clean, without defect, without damage.</li>
+  <li><b>Anomalous states:</b> damaged, with a defect, broken, stained, scratched, and one per defect type (puncture hole, pen mark, ink stain, scuff, abrasion, dent).</li>
+  <li><b>Templates:</b> "a photo of a {}.", "a close-up photo of a {}.", "a cropped photo of the {}." and others.</li>
+</ul>
+
+<h3>Visual reference score (few-shot)</h3>
+<ol>
+  <li><b>Scale matching.</b> References are full-resolution, crops are small. Cutting reference windows at the <i>crop</i> sizes means both go through the same resize to 240×240 and cover a similar physical area. Window shapes are the 10th, 50th and 90th percentile of the crop widths and heights (override with <code>--ref-windows</code>).</li>
+  <li><b>Bank.</b> Windows slide over every reference image with 50% overlap (minimum stride 40 px). Each window is embedded and stored.</li>
+  <li><b>Distance.</b> For a crop: <code>d = 1 − cosine similarity to the nearest bank window</code> (or mean of the top-k with <code>--topk</code>).</li>
+  <li><b>Normalisation.</b> The bank is compared with itself (leave-one-out, ignoring overlapping windows of the same image) to get the normal-vs-normal mean μ and std σ. The score is <code>sigmoid((d − μ − offset·σ) / σ)</code>, with <code>offset = --vis-offset</code> (default 2).</li>
+</ol>
+
+<h3>Unified score</h3>
+<p><code>anomaly_score = (w_text · text_score + w_vis · visual_ref_score) / (w_text + w_vis)</code>, defaults 0.4 / 0.6. A crop is <b>defect</b> when <code>anomaly_score ≥ threshold</code>.</p>
+
+<h2>3. Usage</h2>
+<pre><code>conda activate master-proj-py312
+
+python winclip_crop_screener.py ^
+  --ref-dir   datasets/carton/normal ^
+  --crop-dir  datasets/crop_image ^
+  --calib-dir path/to/known_normal_crops ^
+  --output-csv result_screener/screen.csv ^
+  --save-vis  result_screener/vis ^
+  --object-name "cardboard carton"</code></pre>
+
+<div class="tbl"><table>
+<tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>--ref-dir</code></td><td>required</td><td>Full-res normal images (not searched recursively).</td></tr>
+<tr><td><code>--crop-dir</code></td><td>required</td><td>Candidate crops, searched recursively. Subfolder names are kept in <code>filename</code>.</td></tr>
+<tr><td><code>--output-csv</code></td><td><code>screen_results.csv</code></td><td>Result file.</td></tr>
+<tr><td><code>--object-name</code></td><td><code>cardboard carton</code></td><td>Noun used in the prompts.</td></tr>
+<tr><td><code>--threshold</code></td><td>0.5</td><td>Manual threshold. Ignored when <code>--calib-dir</code> is set.</td></tr>
+<tr><td><code>--calib-dir</code>, <code>--calib-sigma</code></td><td>off, 3.0</td><td>Known-normal crops. Threshold = mean + sigma × std of their scores.</td></tr>
+<tr><td><code>--device</code></td><td><code>auto</code></td><td><code>auto</code>, <code>cpu</code>, <code>cuda</code>, <code>cuda:N</code>.</td></tr>
+<tr><td><code>--save-vis</code></td><td>off</td><td>Writes annotated crops to <code>normal/</code> and <code>defect/</code> subfolders.</td></tr>
+<tr><td><code>--model</code>, <code>--pretrained</code></td><td><code>ViT-B-16-plus-240</code>, <code>laion400m_e32</code></td><td>Any open_clip model.</td></tr>
+<tr><td><code>--w-text</code>, <code>--w-vis</code></td><td>0.4, 0.6</td><td>Fusion weights.</td></tr>
+<tr><td><code>--topk</code>, <code>--vis-offset</code></td><td>1, 2.0</td><td>Visual score tuning.</td></tr>
+<tr><td><code>--ref-windows</code>, <code>--n-scales</code>, <code>--ref-overlap</code></td><td>auto, 3, 0.5</td><td>Reference window sizes, e.g. <code>"128x96,192x128"</code>.</td></tr>
+<tr><td><code>--batch-size</code></td><td>64</td><td>Encoder batch size.</td></tr>
+<tr><td><code>--cache-dir</code>, <code>--no-cache</code></td><td><code>.winclip_cache</code>, off</td><td>Reference bank cache.</td></tr>
+</table></div>
+
+<h2>4. Outputs</h2>
+<ul>
+  <li><b>CSV columns:</b> <code>filename</code>, <code>anomaly_score</code>, <code>text_score</code>, <code>visual_ref_score</code>, <code>prediction</code> (<code>normal</code> or <code>defect</code>).</li>
+  <li><b>Review folders</b> (<code>--save-vis</code>): each crop is saved under <code>normal/</code> or <code>defect/</code> with a coloured border and a label strip (prediction, score, threshold, text and visual scores). Crops narrower than 220 px are upscaled so the label is readable.</li>
+  <li><b>Terminal summary:</b> counts, threshold, score range, per-subfolder defect counts, and any skipped files.</li>
+</ul>
+
+<h2>5. Performance and edge cases</h2>
+<ul>
+  <li>The reference bank is cached in <code>.winclip_cache/refbank_*.pt</code>. The key covers model, pretrained tag, window shapes, overlap and each reference file's path, size and modification time. Changing any of them rebuilds the bank.</li>
+  <li>Weights are loaded from <code>~/.cache/clip</code> first, so no network is needed if the file is there. This matters for <code>laion400m_e32</code>, which is not in the Hugging Face cache on this machine.</li>
+  <li>Non-image and unreadable files are skipped and listed in the summary. EXIF rotation, grayscale and RGBA are handled.</li>
+  <li>Batched inference uses fp16 autocast on CUDA. If CUDA is requested but missing, it falls back to CPU with a warning.</li>
+  <li>It exits with a clear message if the reference or crop folder is empty.</li>
+</ul>
+
+<h2>6. First test run, and what it showed</h2>
+<div class="card">
+  <p>Setup: 4 references from <code>datasets/carton/normal</code> (about 2200×1500), 135 crops in 13 subfolders under <code>datasets/crop_image</code> (45×40 to 564×340 px, median about 182×115), GPU, default threshold 0.5.</p>
+  <ul>
+    <li>Reference bank: 11,517 windows at shapes 63×52, 182×115 and 415×208. The first build took a couple of minutes, later runs load the cache.</li>
+    <li>Normal-vs-normal distance: mean 0.021, std 0.030.</li>
+    <li>Result: 133 of 135 crops labelled <b>defect</b>. Anomaly scores ranged 0.38 to 0.998, median 0.977.</li>
+  </ul>
+</div>
+<div class="warn">
+  <b>The default threshold is not usable on this data.</b> The references are images of the same carton, so normal-vs-normal distances are tiny and any crop that is not nearly identical to a reference window looks anomalous. Nearly every score ends up above 0.5, so the labels carry little information until the threshold is calibrated.
+  The labels were <b>not</b> checked against ground truth, so accuracy is unknown.
+</div>
+
+<h2>7. Recommended next steps</h2>
+<ol class="steps">
+  <li><div><b>Collect known-normal crops</b><span>Put crops you are sure are normal in a folder and pass it as <code>--calib-dir</code>.</span></div></li>
+  <li><div><b>Label a small test set</b><span>Mark a few true defects and true normals so precision and recall can be measured.</span></div></li>
+  <li><div><b>Tune</b><span>Try <code>--vis-offset</code>, <code>--w-text</code> / <code>--w-vis</code>, <code>--topk</code> and <code>--calib-sigma</code> against that set.</span></div></li>
+  <li><div><b>Optional: position-aware bank</b><span>Not implemented. It would need crop coordinates (source image, x, y, w, h) to restrict the bank to windows near the crop's location.</span></div></li>
+</ol>
+
+<h2>8. Known limits</h2>
+<ul>
+  <li>Crops are stretched to a square before encoding, so very elongated crops are distorted. Reference windows use the same stretch, which keeps the comparison consistent but not aspect-aware.</li>
+  <li>The text score is generic zero-shot CLIP and can be biased on tiny crops. The fusion weights and threshold absorb part of that.</li>
+  <li>Source-image names are taken from the subfolder name only for reporting. They are not used to pick a matching reference or position.</li>
+</ul>
+
+<h2>9. Use inside run_defect_pipeline.py</h2>
+<div class="card">
+<p><code>scripts/run_defect_pipeline.py</code> runs this script by default (<code>--classifier winclip</code>; <code>--classifier inference</code> switches back to AD-Copilot). It is called once per test image, on that image's segmented candidate folder.</p>
+<ul>
+  <li><b>References:</b> <code>--ref-dir</code> is the pipeline's <code>--good-image</code>, default <code>dataset/25ex/good</code> (all images in the folder are used; a single file is staged in <code>.winclip_cache/single_ref</code>).</li>
+  <li><b>Labels:</b> the CSV is written to <code>results/test/pipeline_summary_&lt;stem&gt;.winclip.csv</code>. <code>defect</code> becomes a "Yes" answer, <code>normal</code> a "No", and "Yes" candidates get the red overlay boxes.</li>
+  <li><b>Cache:</b> <code>--cache-dir</code> is fixed to <code>&lt;project&gt;/.winclip_cache</code>.</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>This script's flag</th><th>Pipeline flag</th></tr>
+<tr><td><code>--ref-dir</code></td><td><code>--good-image</code> (set automatically)</td></tr>
+<tr><td><code>--crop-dir</code>, <code>--output-csv</code>, <code>--cache-dir</code></td><td>set automatically</td></tr>
+<tr><td><code>--threshold</code></td><td><code>--winclip-threshold</code></td></tr>
+<tr><td><code>--object-name</code></td><td><code>--object-name</code></td></tr>
+<tr><td><code>--calib-dir</code>, <code>--calib-sigma</code></td><td><code>--winclip-calib-dir</code>, <code>--winclip-calib-sigma</code></td></tr>
+<tr><td><code>--device</code>, <code>--model</code>, <code>--pretrained</code>, <code>--batch-size</code></td><td><code>--winclip-device</code>, <code>--winclip-model</code>, <code>--winclip-pretrained</code>, <code>--winclip-batch-size</code></td></tr>
+<tr><td><code>--w-text</code>, <code>--w-vis</code>, <code>--topk</code>, <code>--vis-offset</code></td><td><code>--winclip-w-text</code>, <code>--winclip-w-vis</code>, <code>--winclip-topk</code>, <code>--winclip-vis-offset</code></td></tr>
+<tr><td><code>--ref-windows</code>, <code>--n-scales</code>, <code>--ref-overlap</code></td><td><code>--winclip-ref-windows</code>, <code>--winclip-n-scales</code>, <code>--winclip-ref-overlap</code></td></tr>
+<tr><td><code>--no-cache</code></td><td><code>--winclip-no-cache</code></td></tr>
+<tr><td><code>--save-vis</code></td><td><code>--winclip-save-vis</code> (writes <code>results/test/winclip_vis/&lt;crop stem&gt;/</code>)</td></tr>
+</table></div>
+<p>Options not given on the pipeline command line are not forwarded, so the defaults in section 3 apply. The uncalibrated 0.5 threshold warning in section 6 applies here too: pass <code>--winclip-calib-dir</code> with known-normal crops.</p>
+</div>
+
+<p class="muted">Environment: conda <code>master-proj-py312</code>, torch 2.6.0+cu124, open_clip 3.3.0.</p>
+
+</main>
+</body>
+</html>

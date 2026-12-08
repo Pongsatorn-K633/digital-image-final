@@ -1,0 +1,13 @@
+path,prob_defect,pred
+..\..\crop_image\C2__1782_crop\defect_001.png,0.998672,1
+..\..\crop_image\C2__1782_crop\defect_002.png,0.9978515,1
+..\..\crop_image\C2__1782_crop\defect_003.png,0.02442417,0
+..\..\crop_image\C2__1782_crop\defect_004.png,0.9999645,1
+..\..\crop_image\C2__1782_crop\defect_005.png,0.9504623,1
+..\..\crop_image\C2__1782_crop\defect_006.png,0.011280961,0
+..\..\crop_image\C2__1782_crop\defect_007.png,0.97163075,1
+..\..\crop_image\C2__1782_crop\defect_008.png,0.00045508245,0
+..\..\crop_image\C2__1782_crop\defect_009.png,0.9999963,1
+..\..\crop_image\C2__1782_crop\defect_010.png,0.99997807,1
+..\..\crop_image\C2__1782_crop\defect_011.png,0.005030533,0
+..\..\crop_image\C2__1782_crop\defect_012.png,0.999841,1

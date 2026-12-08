@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบรอยความเสียหายทางกายภาพบนผิวกล่องกระดาษ มีลักษณะเป็นร่องรอยลึกและขอบกระดาษหลุดลอก พร้อมทั้งเนื้อกระดาษชั้นในสีเทาที่ถูกเปิดออก\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "7ugUa83YPMev5NoP0Oq7qAs",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 77,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1837,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1102
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1914,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:47:43 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1047",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบรอยความเสียหายทางกายภาพบนผิวกล่องกระดาษ มีลักษณะเป็นร่องรอยลึกและขอบกระดาษหลุดลอก พร้อมทั้งเนื้อกระดาษชั้นในสีเทาที่ถูกเปิดออก\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqMBCqABAVjVB3uK5S7lH7o5ukrBbugy8P5kOLPC_QSpzI7oXBfaZGI3rFNkxj00TNtYs-cQ8K78Ig7Q-O5B_bkr1tnZvqjs889N5iPxdQw0P_oRnyggZr9hiXr7g3bRSw2f_jV8-veLpjQ2tvvuBr0fgTD2dCPCeyuBykWYg0xOtDcdO61qW7MOwdkxJjFWnO8ck6CfgUyiJ1qhBc-t8OCU_mfbuA=="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "7ugUa83YPMev5NoP0Oq7qAs",
+    "usage_metadata": {
+      "candidates_token_count": 77,
+      "prompt_token_count": 1837,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1102
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1914
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบรอยความเสียหายทางกายภาพบนผิวกล่องกระดาษ มีลักษณะเป็นร่องรอยลึกและขอบกระดาษหลุดลอก พร้อมทั้งเนื้อกระดาษชั้นในสีเทาที่ถูกเปิดออก",
+      "needs_review": false
+    }
+  }
+}

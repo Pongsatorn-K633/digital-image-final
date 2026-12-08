@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบคราบหมึกสีเข้มขนาดเล็กที่มีลักษณะเป็นรอยเปื้อนบนพื้นผิว โดยไม่มีร่องรอยความเสียหายทางกายภาพของกระดาษลัง\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "HuoUa-XpCpTjytMPu_mCuA4",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 65,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1824,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1089
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1889,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:52:47 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1278",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบคราบหมึกสีเข้มขนาดเล็กที่มีลักษณะเป็นรอยเปื้อนบนพื้นผิว โดยไม่มีร่องรอยความเสียหายทางกายภาพของกระดาษลัง\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3u7CCQ4yWemt2cDM1z3DtETUfJ8dP-3NR2JheAoCtQL3YQzTcdVY6OVH56Iy7fzSfSxu0zcI1_ss-1fk9aZl8j9ez4rJhNg4JBVGT4Fg6o492Y4iGaWcEto7-1k3LR66JhjtrXH95BkfsRcnllNNKNKMMm8qFlv0RW-8-xY6IWCswvu8UYnRiHRfun4Je1KpoPHX5fcI9QSIJYzqVk="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "HuoUa-XpCpTjytMPu_mCuA4",
+    "usage_metadata": {
+      "candidates_token_count": 65,
+      "prompt_token_count": 1824,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1089
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1889
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "ink",
+      "reason": "พบคราบหมึกสีเข้มขนาดเล็กที่มีลักษณะเป็นรอยเปื้อนบนพื้นผิว โดยไม่มีร่องรอยความเสียหายทางกายภาพของกระดาษลัง",
+      "needs_review": false
+    }
+  }
+}

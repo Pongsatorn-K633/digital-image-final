@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบคราบหมึกสีเข้มขนาดเล็กทรงกลมอยู่บริเวณตรงกลางภาพ แสดงลักษณะของเม็ดสีที่ถูกเติมลงบนพื้นผิว\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "oukUa4LRAcu9xdIPn8nuqQ4",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 59,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1791,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1056
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1850,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:50:43 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1232",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบคราบหมึกสีเข้มขนาดเล็กทรงกลมอยู่บริเวณตรงกลางภาพ แสดงลักษณะของเม็ดสีที่ถูกเติมลงบนพื้นผิว\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqMBCqABAVjVB3voadgljieQ1muKrFM9YN-xqWr8755o5Wm85NuZ2MNfjMSuhwRxelJ3UavTGXDuHiAHYkiDN9lv7BhRy1qdEb1gHOfLnrTPXz8pu8t55pwI3lL-v-la_eMgE-WuHcZ7jHb7CRod_CkeAEpY8160ky0LTV415LUGkXOsJoMt1ZBjje9vW6JTXxchLlZRmMofKyGwpKWs9U8BoR7qRA=="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "oukUa4LRAcu9xdIPn8nuqQ4",
+    "usage_metadata": {
+      "candidates_token_count": 59,
+      "prompt_token_count": 1791,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1056
+        }
+      ],
+      "total_token_count": 1850
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "ink",
+      "reason": "พบคราบหมึกสีเข้มขนาดเล็กทรงกลมอยู่บริเวณตรงกลางภาพ แสดงลักษณะของเม็ดสีที่ถูกเติมลงบนพื้นผิว",
+      "needs_review": false
+    }
+  }
+}

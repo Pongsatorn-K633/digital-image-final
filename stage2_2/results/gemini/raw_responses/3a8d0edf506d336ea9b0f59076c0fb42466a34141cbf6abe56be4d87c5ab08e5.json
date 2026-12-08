@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบการฉีกขาดของผิวกล่องกระดาษลูกฟูกบริเวณด้านซ้ายใต้ตัวอักษร แสดงเนื้อกระดาษชั้นในสีเทาและเกิดการหลุดลอกของผิวหน้ากระดาษ ซึ่งเป็นลักษณะของรอยขูดขีดหรือการเสียหายทางกายภาพโดยไม่มีรอยหมึกส่วนเกิน\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "QusUa67kJKbgytMPq4vJ2Ao",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 102,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1815,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1080
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1917,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:57:39 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1515",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบการฉีกขาดของผิวกล่องกระดาษลูกฟูกบริเวณด้านซ้ายใต้ตัวอักษร แสดงเนื้อกระดาษชั้นในสีเทาและเกิดการหลุดลอกของผิวหน้ากระดาษ ซึ่งเป็นลักษณะของรอยขูดขีดหรือการเสียหายทางกายภาพโดยไม่มีรอยหมึกส่วนเกิน\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3sxfxhlEd7SXC-Rq1LuxCA9mRromF_Md2eW-ZDHOP-GUZNrCyDn8sNvZS6qbrky0VayVLR4D1k29F1wqePx7cUYbUH9zvapGntr-WY02E7x7k3pwnsakcgULbyFOnn2xeQtNxuCFdXzLiHlIUnlfuedpxj9pDnmz6yC-cZ3mD-Z87-D_0o0FxAc5iZuYaHd6KZA4eLxXGMzDklo2dA="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "QusUa67kJKbgytMPq4vJ2Ao",
+    "usage_metadata": {
+      "candidates_token_count": 102,
+      "prompt_token_count": 1815,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1080
+        }
+      ],
+      "total_token_count": 1917
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบคราบการฉีกขาดของผิวกล่องกระดาษลูกฟูกบริเวณด้านซ้ายใต้ตัวอักษร แสดงเนื้อกระดาษชั้นในสีเทาและเกิดการหลุดลอกของผิวหน้ากระดาษ ซึ่งเป็นลักษณะของรอยขูดขีดหรือการเสียหายทางกายภาพโดยไม่มีรอยหมึกส่วนเกิน",
+      "needs_review": false
+    }
+  }
+}

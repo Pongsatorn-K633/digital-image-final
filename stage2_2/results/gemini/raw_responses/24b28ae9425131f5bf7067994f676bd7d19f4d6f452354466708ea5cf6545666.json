@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบรอยขีดข่วนและความเสียหายทางกายภาพของผิวกล่องกระดาษ โดยมีส่วนเนื้อกระดาษสีเทาที่เปิดออกบริเวณใต้ตัวอักษร C7 ซึ่งเกิดจากการยุบตัวหรือการเสียดสีของผิวกล่อง ไม่พบรอยหมึกที่ไม่ต้องการ\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "Be0Ua7WuMd-x5NoPj7LtMA",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 91,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1801,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1066
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1892,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:05:11 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1541",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบรอยขีดข่วนและความเสียหายทางกายภาพของผิวกล่องกระดาษ โดยมีส่วนเนื้อกระดาษสีเทาที่เปิดออกบริเวณใต้ตัวอักษร C7 ซึ่งเกิดจากการยุบตัวหรือการเสียดสีของผิวกล่อง ไม่พบรอยหมึกที่ไม่ต้องการ\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3taiOKyEtP_Bqli4CEMCZF0laKQn6lwIWZF9jbf-u3UD5TbF38BVg-VqGBh9gz7qpNEWG6mKIYfBhA0bRjjuQm28-vTfvIBEJxI0A-lPCroECczLw7386_hzS8-h_hgu2SRiY7xYhqYb-sDH_rv5qHsK3ux0xaot_as2QjL00MfnuExTsn8v1B4H-KYz4PyA0pCSQsArlTZJ8mj-X8="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "Be0Ua7WuMd-x5NoPj7LtMA",
+    "usage_metadata": {
+      "candidates_token_count": 91,
+      "prompt_token_count": 1801,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1066
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1892
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบรอยขีดข่วนและความเสียหายทางกายภาพของผิวกล่องกระดาษ โดยมีส่วนเนื้อกระดาษสีเทาที่เปิดออกบริเวณใต้ตัวอักษร C7 ซึ่งเกิดจากการยุบตัวหรือการเสียดสีของผิวกล่อง ไม่พบรอยหมึกที่ไม่ต้องการ",
+      "needs_review": false
+    }
+  }
+}

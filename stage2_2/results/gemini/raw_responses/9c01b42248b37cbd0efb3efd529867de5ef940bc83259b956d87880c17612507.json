@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"รอยขีดข่วนยาวแนวนอนที่ผิวกล่องกระดาษซึ่งมีการยุบตัวและเปิดผิวชั้นในเป็นสีเทาเข้มโดยไม่มีรอยหมึก\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "w-wUa6CWEJj7ytMPrrb3wAo",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 67,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1818,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1083
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1885,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:04:19 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=16156",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"รอยขีดข่วนยาวแนวนอนที่ผิวกล่องกระดาษซึ่งมีการยุบตัวและเปิดผิวชั้นในเป็นสีเทาเข้มโดยไม่มีรอยหมึก\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3uQ9MJD1UPEgGMlssc7uq8njJ9yF6brdSHPFKzMjgzibMimZ40a5lUnKcxHC_AmjvA03USiK6563sY7DKI465hejU-qbg7hpbcZsjMlTanT0Np3SrpYdvttZndTkYOniGpjdq5B3U1ihAQSCzDY0P1FxXFPmu6EaeM7D7cg-fm9-GVnnnPKg1GkVFWugHMoWICYhAb9xf20h_qV9vM="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "w-wUa6CWEJj7ytMPrrb3wAo",
+    "usage_metadata": {
+      "candidates_token_count": 67,
+      "prompt_token_count": 1818,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1083
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1885
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "รอยขีดข่วนยาวแนวนอนที่ผิวกล่องกระดาษซึ่งมีการยุบตัวและเปิดผิวชั้นในเป็นสีเทาเข้มโดยไม่มีรอยหมึก",
+      "needs_review": false
+    }
+  }
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>defect_clf — project guide</title>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --mut:#66665f; --line:#e1e0d8; --card:#fff; --acc:#1f5fbf; --code:#f1f0ea; --warn:#fff6e0; --warnl:#e8c36a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17171a; --fg:#e8e8e3; --mut:#9b9b94; --line:#2c2c31; --card:#1f1f24; --acc:#7aa7ee; --code:#26262c; --warn:#2c2616; --warnl:#6b5a24; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 system-ui,"Segoe UI",sans-serif; }
+  .wrap { max-width:960px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:44px 0 12px; padding-top:8px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:24px 0 6px; }
+  .sub { color:var(--mut); margin:0 0 20px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px 14px; margin:18px 0 8px; font-size:14px; }
+  a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
+  code, pre { font:13px/1.5 ui-monospace,Consolas,monospace; background:var(--code); border-radius:5px; }
+  code { padding:1px 5px; } pre { padding:12px 14px; overflow-x:auto; border:1px solid var(--line); position:relative; }
+  pre code { padding:0; background:none; }
+  table { border-collapse:collapse; width:100%; margin:10px 0; font-size:14px; background:var(--card); }
+  th, td { text-align:left; padding:7px 10px; border:1px solid var(--line); vertical-align:top; }
+  th { background:var(--code); font-weight:600; }
+  .note { background:var(--warn); border:1px solid var(--warnl); border-radius:6px; padding:10px 14px; margin:14px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 18px; margin:12px 0; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .best { font-weight:700; }
+  button.copy { position:absolute; top:6px; right:6px; font-size:12px; padding:2px 8px; border:1px solid var(--line); background:var(--card); color:var(--mut); border-radius:4px; cursor:pointer; }
+  /* architecture diagram */
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:14px 0; }
+  .box { flex:1 1 130px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:13px; }
+  .box b { display:block; color:var(--acc); font-family:ui-monospace,Consolas,monospace; font-size:12.5px; }
+  .arrow { align-self:center; color:var(--mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>defect_clf — project guide</h1>
+<p class="sub">Binary defect / normal classifier for cropped images: a frozen pretrained vision backbone (timm) + a logistic-regression head, evaluated with source-grouped cross-validation.</p>
+<nav>
+  <a href="#overview">Overview</a><a href="#data">Data</a><a href="#arch">Architecture</a><a href="#modules">Modules</a>
+  <a href="#run">Running it</a><a href="#args">Arguments</a><a href="#results">Results</a><a href="#outputs">Outputs</a>
+  <a href="#extend">Extending</a><a href="#pitfalls">Pitfalls</a>
+</nav>
+
+<h2 id="overview">1. Overview</h2>
+<p>Each crop image is turned into an embedding by a <b>frozen</b> pretrained CNN (no backbone training). A small logistic-regression head is trained on those embeddings to predict <code>label</code>: <code>1 = defect</code>, <code>0 = normal</code>. This suits the tiny, imbalanced dataset (~187 crops): it trains in seconds once features are cached and overfits much less than fine-tuning a CNN.</p>
+<p>The existing WinCLIP zero-shot output (<code>prediction</code> column) is reported as a baseline, so every run shows whether the classifier actually adds value.</p>
+
+<h2 id="data">2. Data and leakage control</h2>
+<table>
+<tr><th>Item</th><th>Location / rule</th></tr>
+<tr><td>Images</td><td><code>final_state_classification/crop_image/&lt;source&gt;/defect_NNN.png</code> (crops of one source image)</td></tr>
+<tr><td>Labels</td><td><code>final_state_classification/csv_raw/pipeline_summary_&lt;source&gt;.winclip.csv</code></td></tr>
+<tr><td>CSV columns</td><td><code>filename, anomaly_score, text_score, visual_ref_score, prediction, actual</code></td></tr>
+<tr><td>Target</td><td><code>actual</code> → <code>label</code>; 1 = defect, 0 = normal</td></tr>
+<tr><td>Current size</td><td>187 crops, 22 sources, 152 defect / 35 normal (≈ 81 % / 19 %)</td></tr>
+</table>
+<div class="card">
+  <b>No-leakage rule.</b> Splits are made by <code>source</code> (the source image), never by individual crop, using <code>StratifiedGroupKFold</code>. Crops from one source share background, lighting and defect type, so a random crop split would leak. <code>splits.check_no_leakage</code> asserts that no source appears in two folds.
+</div>
+<h3>Rows that get dropped (with a warning)</h3>
+<ul>
+  <li>A CSV with no <code>actual</code> column — the whole source is skipped.</li>
+  <li>A row whose <code>actual</code> is not 0 or 1 (missing / non-numeric).</li>
+  <li>A row whose image file does not exist.</li>
+</ul>
+<p>Duplicate <code>(source, filename)</code> pairs raise an error. The CSV filename must match <code>pipeline_summary_*.winclip.csv</code>; the middle part is the folder name under <code>crop_image/</code>.</p>
+
+<h2 id="arch">3. Architecture</h2>
+<div class="flow">
+  <div class="box"><b>data.py</b>CSV + images → labeled index</div><span class="arrow">→</span>
+  <div class="box"><b>splits.py</b>grouped, stratified folds</div><span class="arrow">→</span>
+  <div class="box"><b>dataset.py / backbone.py</b>letterbox → frozen CNN → embeddings</div><span class="arrow">→</span>
+  <div class="box"><b>features.py</b>cache + optional WinCLIP scores</div><span class="arrow">→</span>
+  <div class="box"><b>train.py / classifier.py</b>logistic regression per fold</div><span class="arrow">→</span>
+  <div class="box"><b>evaluate.py / metrics.py</b>OOF metrics + baseline</div>
+</div>
+<p>Design rules: <b>high cohesion</b> — one responsibility per file; <b>low coupling</b> — dependencies flow one way (left → right above). <code>config.py</code> is plain dataclasses that everything may read. <code>cli.py</code> is the only module that wires the others together; nothing imports it. <code>data.py</code>, <code>splits.py</code>, <code>metrics.py</code> and <code>evaluate.py</code> have no torch dependency and can be tested on their own.</p>
+
+<h2 id="modules">4. Modules</h2>
+<table>
+<tr><th>File</th><th>Responsibility</th><th>Key functions</th></tr>
+<tr><td><code>config.py</code></td><td>Paths and hyper-parameters (frozen dataclasses <code>DataConfig</code>, <code>ModelConfig</code>, <code>TrainConfig</code>, <code>Config</code>). Change defaults here.</td><td>—</td></tr>
+<tr><td><code>data.py</code></td><td>Scan CSVs, join to image paths, validate, return a DataFrame (<code>source, filename, path, label, prediction, *scores</code>).</td><td><code>build_index</code></td></tr>
+<tr><td><code>splits.py</code></td><td>Source-grouped stratified fold assignment and leakage assertion.</td><td><code>assign_folds</code>, <code>check_no_leakage</code></td></tr>
+<tr><td><code>dataset.py</code></td><td>Aspect-preserving letterbox to a square (pad with ImageNet mean), normalisation, torch <code>Dataset</code>.</td><td><code>letterbox</code>, <code>CropDataset</code></td></tr>
+<tr><td><code>backbone.py</code></td><td>Load a frozen timm model (<code>num_classes=0</code>) and extract pooled features; optional horizontal-flip averaging. Knows nothing about labels.</td><td><code>load_backbone</code>, <code>extract_features</code></td></tr>
+<tr><td><code>features.py</code></td><td>Build the feature matrix; cache embeddings to <code>outputs/feature_cache/*.npy</code> keyed by image paths + backbone + size + TTA; optionally append the 3 WinCLIP scores.</td><td><code>embed</code>, <code>build_matrix</code></td></tr>
+<tr><td><code>classifier.py</code></td><td>Head = <code>StandardScaler</code> + class-balanced <code>LogisticRegression</code>; save/load a bundle with head, model config and threshold.</td><td><code>build_head</code>, <code>save_model</code>, <code>load_model</code></td></tr>
+<tr><td><code>train.py</code></td><td>Out-of-fold cross-validation and the final fit on all data.</td><td><code>cross_validate</code>, <code>fit_final</code></td></tr>
+<tr><td><code>metrics.py</code></td><td>Pure metric functions and threshold search (maximise balanced accuracy, ties → closest to 0.5).</td><td><code>summarize</code>, <code>best_threshold</code></td></tr>
+<tr><td><code>evaluate.py</code></td><td>Reports on out-of-fold predictions, per-fold table, WinCLIP baseline comparison.</td><td><code>evaluate_oof</code>, <code>per_fold</code>, <code>format_report</code></td></tr>
+<tr><td><code>inference.py</code></td><td>Predict for a file or folder with a saved model.</td><td><code>list_images</code>, <code>predict_paths</code></td></tr>
+<tr><td><code>cli.py</code> / <code>__main__.py</code></td><td>Argument parsing and the <code>train</code> / <code>eval</code> / <code>predict</code> commands.</td><td><code>main</code></td></tr>
+</table>
+
+<h2 id="run">5. Running it</h2>
+<p>Environment: conda env <code>master-proj-py312</code> (torch 2.6 + CUDA, timm, scikit-learn, pandas). Run from the <code>src</code> folder so <code>defect_clf</code> is importable:</p>
+<pre><code>cd final_state_classification\defect_classifier\src
+conda activate master-proj-py312
+
+python -m defect_clf eval        # cross-validation report only, writes nothing
+python -m defect_clf train       # CV + fit on all data + save outputs/model.joblib
+python -m defect_clf predict path\to\image_or_folder --out preds.csv</code></pre>
+<p>The first run with a new backbone downloads its weights from Hugging Face; features are then cached, so repeats take seconds.</p>
+
+<h2 id="args">6. Command-line arguments</h2>
+<h3><code>train</code> and <code>eval</code></h3>
+<table>
+<tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>--backbone NAME</code></td><td><code>convnext_tiny</code></td><td>Any timm model name that works with <code>num_classes=0</code>, e.g. <code>resnet50</code>, <code>efficientnet_b0</code>, <code>convnext_small</code>. Check names with <code>timm.list_models('*convnext*')</code>.</td></tr>
+<tr><td><code>--winclip-scores</code></td><td>off</td><td>Append the 3 WinCLIP scores (anomaly / text / visual-ref) to the embedding. Such a model cannot be used with <code>predict</code> yet (see pitfalls).</td></tr>
+<tr><td><code>--C FLOAT</code></td><td><code>1.0</code></td><td>Inverse L2 regularisation of the logistic regression. Smaller = stronger regularisation (try 0.01, 0.1, 10).</td></tr>
+<tr><td><code>--folds INT</code></td><td><code>5</code></td><td>Number of grouped CV folds. With 22 sources, values above ~6 give very small folds.</td></tr>
+<tr><td><code>--seed INT</code></td><td><code>42</code></td><td>Seed for fold assignment and the classifier.</td></tr>
+<tr><td><code>--threshold FLOAT</code></td><td>tuned</td><td><code>train</code>: store this decision threshold instead of the tuned one; <code>eval</code>: also report metrics at this value.</td></tr>
+</table>
+<h3><code>predict</code></h3>
+<table>
+<tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>target</code> (positional)</td><td>—</td><td>An image file, or a folder searched recursively for png/jpg/bmp/tif.</td></tr>
+<tr><td><code>--model PATH</code></td><td><code>outputs/model.joblib</code></td><td>Saved model bundle from <code>train</code>.</td></tr>
+<tr><td><code>--threshold FLOAT</code></td><td>saved in model</td><td>Override the saved threshold for this run only.</td></tr>
+<tr><td><code>--out PATH</code></td><td>none</td><td>Also write the predictions to this CSV (<code>path, prob_defect, pred</code>).</td></tr>
+</table>
+<h3>Try these</h3>
+<pre><code>python -m defect_clf eval --backbone resnet50
+python -m defect_clf eval --backbone efficientnet_b0 --C 0.1
+python -m defect_clf eval --winclip-scores
+python -m defect_clf eval --folds 4 --seed 7        # check stability across splits
+python -m defect_clf train --backbone convnext_tiny  # the default, saves the model</code></pre>
+<p>Other settings (image size, batch size, flip averaging, paths) live in <code>config.py</code> and are not CLI flags yet.</p>
+
+<h2 id="results">7. Results so far</h2>
+<p>5-fold source-grouped CV on 187 crops (22 sources), out-of-fold predictions, threshold tuned on those predictions (balanced accuracy). Each row is one <code>eval</code> run; it is a snapshot from when this page was written, so re-run to reproduce.</p>
+<table>
+<tr><th>Configuration</th><th class="num">Accuracy</th><th class="num">Balanced acc.</th><th class="num">Defect recall</th><th class="num">Normal specificity</th><th class="num">ROC-AUC</th><th class="num">PR-AUC</th></tr>
+<tr><td>convnext_tiny <b>(default)</b></td><td class="num">0.947</td><td class="num">0.945</td><td class="num">0.947</td><td class="num">0.943</td><td class="num">0.978</td><td class="num">0.995</td></tr>
+<tr><td>convnext_tiny + <code>--winclip-scores</code></td><td class="num">0.952</td><td class="num">0.948</td><td class="num">0.954</td><td class="num">0.943</td><td class="num">0.980</td><td class="num">0.995</td></tr>
+<tr><td>resnet50</td><td class="num">0.957</td><td class="num">0.930</td><td class="num">0.974</td><td class="num">0.886</td><td class="num">0.952</td><td class="num">0.976</td></tr>
+<tr><td>efficientnet_b0, <code>--C 0.1</code></td><td class="num">0.952</td><td class="num">0.937</td><td class="num">0.961</td><td class="num">0.914</td><td class="num">0.962</td><td class="num">0.988</td></tr>
+<tr><td>WinCLIP <code>prediction</code> (baseline)</td><td class="num">0.850</td><td class="num">0.875</td><td class="num">0.836</td><td class="num">0.914</td><td class="num">0.875</td><td class="num">0.950</td></tr>
+</table>
+<div class="note"><b>Read with care.</b> There are only 35 normal crops, so one extra mistake moves specificity by ~3 points. The differences between the first four rows are within noise; the gap to the WinCLIP baseline is the clear part. Per-fold balanced accuracy for the default ranges from 0.91 to 1.00. Judge by ROC-AUC / PR-AUC and balanced accuracy, not accuracy alone — always predicting "defect" already scores 81 %.</div>
+
+<h2 id="outputs">8. Outputs</h2>
+<p>Written by <code>train</code> to <code>defect_classifier/outputs/</code>:</p>
+<table>
+<tr><th>File</th><th>Content</th></tr>
+<tr><td><code>model.joblib</code></td><td>Head, model config and the tuned threshold (loaded by <code>predict</code>).</td></tr>
+<tr><td><code>oof_predictions.csv</code></td><td>Honest per-crop predictions (<code>fold</code>, <code>prob</code>) — each crop predicted by a model that never saw its source.</td></tr>
+<tr><td><code>per_fold_metrics.csv</code></td><td>Metrics for each fold.</td></tr>
+<tr><td><code>cv_report.json</code></td><td>Overall metrics, WinCLIP baseline and raw-score AUCs.</td></tr>
+<tr><td><code>feature_cache/*.npy</code></td><td>Cached embeddings. Safe to delete; they are rebuilt on demand.</td></tr>
+</table>
+
+<h2 id="extend">9. Extending</h2>
+<ul>
+  <li><b>New backbone:</b> just pass <code>--backbone</code>; no code change. CLIP/DINOv2 timm names work the same way (check they pool to a vector).</li>
+  <li><b>New head</b> (SVM, gradient boosting): edit <code>classifier.build_head</code> only. Anything with <code>fit</code> and <code>predict_proba</code> fits.</li>
+  <li><b>Fine-tuning (approach C):</b> add a module such as <code>finetune.py</code> next to <code>backbone.py</code>, reusing <code>data</code>, <code>splits</code>, <code>dataset</code> and <code>metrics</code>; add a command in <code>cli.py</code>.</li>
+  <li><b>New data:</b> new <code>csv_raw</code> / <code>crop_image</code> pairs are picked up automatically if they follow the naming pattern; delete nothing, the cache keys on image paths.</li>
+  <li><b>New metric:</b> add it to <code>metrics.summarize</code>; the report and per-fold table pick it up.</li>
+</ul>
+
+<h2 id="pitfalls">10. Known limitations and pitfalls</h2>
+<ul>
+  <li><b><code>train</code> overwrites <code>outputs/</code>.</b> Running <code>train</code> with different arguments replaces <code>model.joblib</code> and the reports. Use <code>eval</code> to experiment, and <code>train</code> only for the configuration you want to keep.</li>
+  <li><b>The saved model has seen every labeled crop.</b> Running <code>predict</code> on the training crops is optimistic; use <code>oof_predictions.csv</code> for honest numbers.</li>
+  <li><b><code>predict</code> does not support <code>--winclip-scores</code> models</b> — it has no way to read the WinCLIP scores for new images and raises an error.</li>
+  <li><b>Threshold is tuned on the same out-of-fold predictions it is then scored on</b>, which is slightly optimistic. It is one number, so the effect is small, but keep it in mind with 35 negatives.</li>
+  <li><b>Ground truth quality.</b> Labels come from the <code>actual</code> column; some sources have only one or zero normals (e.g. <code>C2__1791_crop</code>, <code>C2__1796_crop</code>), so a few folds are uneven.</li>
+  <li><b>Run location.</b> Commands must be run from <code>src/</code> (or with <code>src</code> on <code>PYTHONPATH</code>).</li>
+</ul>
+
+</div>
+<script>
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.className = 'copy'; b.textContent = 'copy';
+    b.onclick = function () {
+      navigator.clipboard.writeText(pre.innerText.replace(/copy$/, '').trim());
+      b.textContent = 'copied'; setTimeout(function () { b.textContent = 'copy'; }, 1200);
+    };
+    pre.appendChild(b);
+  });
+</script>
+</body>
+</html>

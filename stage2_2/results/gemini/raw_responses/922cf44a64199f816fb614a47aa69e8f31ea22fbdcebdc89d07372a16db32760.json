@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบความเสียหายทางกายภาพบนผิวกล่องกระดาษ โดยมีรอยขูดขีดและเนื้อกระดาษชั้นในสีเทาที่ฉีกขาดเสียหาย ไม่พบคราบหมึกพิมพ์ส่วนเกิน\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "-OwUa7KxMPGfo_UP1ce2sQo",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 75,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1842,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1107
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1917,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:04:57 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1352",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบความเสียหายทางกายภาพบนผิวกล่องกระดาษ โดยมีรอยขูดขีดและเนื้อกระดาษชั้นในสีเทาที่ฉีกขาดเสียหาย ไม่พบคราบหมึกพิมพ์ส่วนเกิน\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3vHDqDAoBVB8TaHMsoWv0IK70uGxyE4jyxtfctUc_TK04Q2JEzFZ26EEQ4KRcPacIj7YDcEr4mgeNJqewVFUjpOegBmQ-G9hhysiuIFd5R4ANIjcWSBFgQJ1BG1BaYHFQHXxzuDs8XVg--XM3Tb9n2MfzNk_4N8cSOjAPiJ-oZF5Ub8NWENvImHaURwPGAkP2vpNvYybxlHK2L-YTw="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "-OwUa7KxMPGfo_UP1ce2sQo",
+    "usage_metadata": {
+      "candidates_token_count": 75,
+      "prompt_token_count": 1842,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1107
+        }
+      ],
+      "total_token_count": 1917
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบคราบความเสียหายทางกายภาพบนผิวกล่องกระดาษ โดยมีรอยขูดขีดและเนื้อกระดาษชั้นในสีเทาที่ฉีกขาดเสียหาย ไม่พบคราบหมึกพิมพ์ส่วนเกิน",
+      "needs_review": false
+    }
+  }
+}

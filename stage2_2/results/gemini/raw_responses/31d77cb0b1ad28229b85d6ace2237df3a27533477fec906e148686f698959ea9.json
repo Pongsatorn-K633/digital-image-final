@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบรอยเปื้อนสีดำเข้มทึบแสงลักษณะคล้ายหยดหมึกหรือรอยปากกาอยู่บริเวณกึ่งกลางภาพ โดยไม่มีร่องรอยความเสียหายทางกายภาพหรือผิวหน้ากระดาษฉีกขาดร่วมด้วย\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "sOoUa9jTGrvcytMPg5-L-AE",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 82,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1820,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1085
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1902,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:55:13 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1509",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบรอยเปื้อนสีดำเข้มทึบแสงลักษณะคล้ายหยดหมึกหรือรอยปากกาอยู่บริเวณกึ่งกลางภาพ โดยไม่มีร่องรอยความเสียหายทางกายภาพหรือผิวหน้ากระดาษฉีกขาดร่วมด้วย\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3ujnUYBTsFHUdvl-9eiOtktdTVLsa4vQM8xe1VBRUi-AWtH8Y8ne20JqbRucy-dKcVvMmVXXBunNtSghQ1ltmbLvrDqg-Q46FeiYZGiuhho5De_uIa2DmY9LubWl06U5crTAfONaGT6RpSM_l5gzFCpsMHvk5umEM5ac9MuTUac5zcDZsY8gEcqrdgzTj0C22udNmE0U5eHwE3SCf8="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "sOoUa9jTGrvcytMPg5-L-AE",
+    "usage_metadata": {
+      "candidates_token_count": 82,
+      "prompt_token_count": 1820,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1085
+        }
+      ],
+      "total_token_count": 1902
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "ink",
+      "reason": "พบรอยเปื้อนสีดำเข้มทึบแสงลักษณะคล้ายหยดหมึกหรือรอยปากกาอยู่บริเวณกึ่งกลางภาพ โดยไม่มีร่องรอยความเสียหายทางกายภาพหรือผิวหน้ากระดาษฉีกขาดร่วมด้วย",
+      "needs_review": false
+    }
+  }
+}

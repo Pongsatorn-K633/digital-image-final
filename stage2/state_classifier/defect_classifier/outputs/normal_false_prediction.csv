@@ -1,0 +1,10 @@
+name,actual,prediction,feedback
+C2__2033_box10,0,1,"no train"
+C2__2034_box9,0,1,"no train"
+C2__2034_box10,0,1,"no train"
+C2__2039_box6,0,1,"no train"
+C2__2040_box7,0,1,"no train"
+C2__2042_box9,1,0,"no train"
+C2__2045_box6,0,1,"no train, score 0.85"
+C2__2054_box2,0,1,"no train"
+C2__2054_box4,0,1,"no train"

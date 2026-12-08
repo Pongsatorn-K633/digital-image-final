@@ -1,0 +1,82 @@
+{
+  "text": "{\"predicted_class\": \"scratch\", \"reason\": \"\\u0E34\\u0E20\\u0E32\\u0E1E\\u0E1B\\u0E23\\u0E30\\u0E01\\u0E2D\\u0E1A\\u0E41\\u0E2A\\u0E14\\u0E07\\u0E23\\u0E2D\\u0E22\\u0E16\\u0E25\\u0E2D\\u0E01\\u0E41\\u0E25\\u0E30\\u0E1E\\u0E34\\u0E19\\u0E34\\u0E04\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E2B\\u0E32\\u0E22\\u0E1A\\u0E28\\u0E19\\u0E1C\\u0E34\\u0E27\\u0E2B\\u0E19\\u0E49\\u0E32\\u0E01\\u0E23\\u0E30\\u0E14\\u0E2D\\u0E07\\u0E09\\u0E32\\u0E01\\u0E19\\u0E33\\u0E44\\u0E1B\\u0E2A\\u0E39\\u0E48\\u0E01\\u0E32\\u0E23\\u0E40\\u0E2B\\u0E47\\u0E19\\u0E40\\u0E19\\u0E37\\u0E48\\u0E2D\\u0E2B\\u0E32\\u0E2A\\u0E35\\u0E40\\u0E17\\u0E32\\u0E14\\u0E49\\u0E32\\u0E19\\u0E43\\u0E19\\u0E42\\u0E14\\u0E22\\u0E1B\\u0E23\\u0E32\\u0E28\\u0E08\\u0E32\\u0E01\\u0E23\\u0E2D\\u0E22\\u0E2B\\u0E21\\u0E34\\u0E22\", \"needs_review\": false}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "H-wUa7H4LtrUiLMPvuP0QA",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 643,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1820,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1085
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 2463,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:01:30 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=10623",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\"predicted_class\": \"scratch\", \"reason\": \"\\u0E34\\u0E20\\u0E32\\u0E1E\\u0E1B\\u0E23\\u0E30\\u0E01\\u0E2D\\u0E1A\\u0E41\\u0E2A\\u0E14\\u0E07\\u0E23\\u0E2D\\u0E22\\u0E16\\u0E25\\u0E2D\\u0E01\\u0E41\\u0E25\\u0E30\\u0E1E\\u0E34\\u0E19\\u0E34\\u0E04\\u0E40\\u0E2A\\u0E35\\u0E22\\u0E2B\\u0E32\\u0E22\\u0E1A\\u0E28\\u0E19\\u0E1C\\u0E34\\u0E27\\u0E2B\\u0E19\\u0E49\\u0E32\\u0E01\\u0E23\\u0E30\\u0E14\\u0E2D\\u0E07\\u0E09\\u0E32\\u0E01\\u0E19\\u0E33\\u0E44\\u0E1B\\u0E2A\\u0E39\\u0E48\\u0E01\\u0E32\\u0E23\\u0E40\\u0E2B\\u0E47\\u0E19\\u0E40\\u0E19\\u0E37\\u0E48\\u0E2D\\u0E2B\\u0E32\\u0E2A\\u0E35\\u0E40\\u0E17\\u0E32\\u0E14\\u0E49\\u0E32\\u0E19\\u0E43\\u0E19\\u0E42\\u0E14\\u0E22\\u0E1B\\u0E23\\u0E32\\u0E28\\u0E08\\u0E32\\u0E01\\u0E23\\u0E2D\\u0E22\\u0E2B\\u0E21\\u0E34\\u0E22\", \"needs_review\": false}",
+              "thought_signature": "EqQBCqEBAVjVB3u_dni9vPiCZSsJP6kfx0-0bY9pns8HFlQGzzQZOlamy5LjclT4n0pVZd3LYbyalV_5w6GV8wOJc_FwfutQbabFK8_GlJiGi5B6UBrTi54WyoZGOQaU74Eimq03n0VpIdXYxfsGdiKNWq-aQ0sEYzsrZM2c-PYEQifQGK8C6tHxXp3jC_CAFpNGByboI3uk-1BTx6xm2a7KH8QTZkg="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "H-wUa7H4LtrUiLMPvuP0QA",
+    "usage_metadata": {
+      "candidates_token_count": 643,
+      "prompt_token_count": 1820,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1085
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 2463
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "ิภาพประกอบแสดงรอยถลอกและพินิคเสียหายบศนผิวหน้ากระดองฉากนำไปสู่การเห็นเนื่อหาสีเทาด้านในโดยปราศจากรอยหมิย",
+      "needs_review": false
+    }
+  }
+}

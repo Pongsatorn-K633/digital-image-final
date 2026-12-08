@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบความเสียหายทางกายภาพของผิวกระดาษเป็นรอยขูดขีดตามแนวยาว ตรงกลางภาพ โดยมีเส้นใยกระดาษสีเทาที่เปิดออกและความนูนต่ำของรอยฉีกขาด ซึ่งเกิดจากความเสียหายของผิววัสดุ ไม่ใช่คราบหมึก\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "4egUa_OMJLisytMPtPmzyQs",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 95,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1813,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1078
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1908,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:47:31 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=2233",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบความเสียหายทางกายภาพของผิวกระดาษเป็นรอยขูดขีดตามแนวยาว ตรงกลางภาพ โดยมีเส้นใยกระดาษสีเทาที่เปิดออกและความนูนต่ำของรอยฉีกขาด ซึ่งเกิดจากความเสียหายของผิววัสดุ ไม่ใช่คราบหมึก\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3sZ2nW9sKRziUXE6dV3Aqw8GzAsbelJK0pgJFIdVA4udf6hf-X506fra0Gk9iV8AZGZxKC2JZKiqPmPLaEcD2abfJLWRgm3VdyTbXn0J-FUh7MYUafGsYeDsGYDjcgPRG22GE0t-o0hBGuYjNtq72r9XuQw4WU6gxwEKv8gipObQCvywFIZJp6PD1NQ1kDk5SuSEQZKNcxBGXjIiwQ="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "4egUa_OMJLisytMPtPmzyQs",
+    "usage_metadata": {
+      "candidates_token_count": 95,
+      "prompt_token_count": 1813,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1078
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1908
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบความเสียหายทางกายภาพของผิวกระดาษเป็นรอยขูดขีดตามแนวยาว ตรงกลางภาพ โดยมีเส้นใยกระดาษสีเทาที่เปิดออกและความนูนต่ำของรอยฉีกขาด ซึ่งเกิดจากความเสียหายของผิววัสดุ ไม่ใช่คราบหมึก",
+      "needs_review": false
+    }
+  }
+}

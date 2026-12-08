@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบรอยถลอกลึกและเนื้อกระดาษภายในเป็นสีเทาเข้มบริเวณตรงกลางภาพ ซึ่งเป็นลักษณะของการชำรุดทางกายภาพของผิวกล่องกระดาษ\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "IusUa-DeL5zj5NoPkr7AqAE",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 72,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1823,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1088
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1895,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:57:08 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1378",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบรอยถลอกลึกและเนื้อกระดาษภายในเป็นสีเทาเข้มบริเวณตรงกลางภาพ ซึ่งเป็นลักษณะของการชำรุดทางกายภาพของผิวกล่องกระดาษ\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3vMmmfqGHFRMpeU_3HsvgGvNFtQxCtrKGtnceMiR1j4tL7BXmxGmH5YOrpIoZyrTINzMWgmSRzAo-kYIolipPnmhH1kPioeiwG2yr5BgvMaXUE7OGP6lV8aOXy34nM5P_-HoOfafMvj1M4AaeTx-mzsoIIhmKikdgbUQXE-Lz4kC4oC2zQjp42-YgyYGOOyucIw8njnZHNOYrv92p8="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "IusUa-DeL5zj5NoPkr7AqAE",
+    "usage_metadata": {
+      "candidates_token_count": 72,
+      "prompt_token_count": 1823,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1088
+        }
+      ],
+      "total_token_count": 1895
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบคราบรอยถลอกลึกและเนื้อกระดาษภายในเป็นสีเทาเข้มบริเวณตรงกลางภาพ ซึ่งเป็นลักษณะของการชำรุดทางกายภาพของผิวกล่องกระดาษ",
+      "needs_review": false
+    }
+  }
+}

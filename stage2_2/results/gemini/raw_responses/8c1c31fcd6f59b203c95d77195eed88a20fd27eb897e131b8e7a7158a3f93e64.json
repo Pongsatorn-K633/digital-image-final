@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบรอยขีดเขียนด้วยหมึกสีดำเข้มเป็นเส้นตรงแนวนอนที่บริเวณกลางภาพ โดยไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "4-sUa4-uNMfMxdIPxpfoqAE",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 69,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1797,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1062
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1866,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:00:24 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=5036",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบรอยขีดเขียนด้วยหมึกสีดำเข้มเป็นเส้นตรงแนวนอนที่บริเวณกลางภาพ โดยไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3uWmknSOY5HyGsnS27LpUcBOkjbldcrx4BPi066Eb1P0y4NoyV1nhfdz_i6oJQUDNwMoFFRrpMViPaIOJ2Cam5U5AlpJAR-2vbiC5J50sPxBxYRy21Unna9_cHkVjYUUJhW_AWvpm7KwUUFx33Ar3g7gJNAgL97PH7ivB5wjbBqYaH9Ny79u6qrVlRnpWVPI43-xNE3OpanUwnnRAg="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "4-sUa4-uNMfMxdIPxpfoqAE",
+    "usage_metadata": {
+      "candidates_token_count": 69,
+      "prompt_token_count": 1797,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1062
+        }
+      ],
+      "total_token_count": 1866
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "ink",
+      "reason": "พบรอยขีดเขียนด้วยหมึกสีดำเข้มเป็นเส้นตรงแนวนอนที่บริเวณกลางภาพ โดยไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ",
+      "needs_review": false
+    }
+  }
+}

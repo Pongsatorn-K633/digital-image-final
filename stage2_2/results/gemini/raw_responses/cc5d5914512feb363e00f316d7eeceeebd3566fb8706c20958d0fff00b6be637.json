@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบความเสียหายทางกายภาพบนผิวกล่องกระดาษ โดยมีรอยกดทึบและเนื้อกระดาษชั้นในที่ฉีกขาดเผยให้เห็นผิวสีเทา ซึ่งเป็นลักษณะของรอยข่วนหรือการยุบตัวของผิววัสดุโดยไม่มีร่องรอยของหมึกพิมพ์\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "PuoUa__bNtmio_UPpuv_4Aw",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 97,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1820,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1085
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1917,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:53:20 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1507",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบความเสียหายทางกายภาพบนผิวกล่องกระดาษ โดยมีรอยกดทึบและเนื้อกระดาษชั้นในที่ฉีกขาดเผยให้เห็นผิวสีเทา ซึ่งเป็นลักษณะของรอยข่วนหรือการยุบตัวของผิววัสดุโดยไม่มีร่องรอยของหมึกพิมพ์\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3u7BVZa10u2E1_GsWpIcX9zfs010yZCqe-OlmmvgRnWSBSFU8QZj9l1GzjtgyZUSqgDsmxCJwKmzPOQP7cmjsvx78KiAA7nEz1ZO16EPoNIjIrTK9J-gyUIlLnNNjjJG7N5GmoqouEDQiqhM8ZfYEoq0LlEvmiSk4gn4A4ElJpEOhOLnZUZn4XBgh8Ng7MBUlKMWtXaIdux5NvRt14="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "PuoUa__bNtmio_UPpuv_4Aw",
+    "usage_metadata": {
+      "candidates_token_count": 97,
+      "prompt_token_count": 1820,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1085
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1917
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบคราบความเสียหายทางกายภาพบนผิวกล่องกระดาษ โดยมีรอยกดทึบและเนื้อกระดาษชั้นในที่ฉีกขาดเผยให้เห็นผิวสีเทา ซึ่งเป็นลักษณะของรอยข่วนหรือการยุบตัวของผิววัสดุโดยไม่มีร่องรอยของหมึกพิมพ์",
+      "needs_review": false
+    }
+  }
+}

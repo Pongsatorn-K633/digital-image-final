@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบรอยปืดย้อมสีเข้มบนผิวกล่องอย่างชัดเจน ลักษณะเหมือนรอยหมึกปากกาเคมี ไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "pewUa8zTH_aao_UP6bnKoQs",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 72,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1835,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1100
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1907,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:03:57 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=24572",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"ink\",\n  \"reason\": \"พบรอยปืดย้อมสีเข้มบนผิวกล่องอย่างชัดเจน ลักษณะเหมือนรอยหมึกปากกาเคมี ไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3upfVE3C1sHoOG6yVgj1-zyUaXSodaxn9Nq7FAjH-vtnTwVzfgTpE8U1datl_NIN6aUudpZYavLbHaDh6fgPkygOOP5_b6titmyjxCMVMlHq0Re1vyCROkAWDx8ACTBp65iJJal6zy2L9fGchIRC97nKNM4iewHBL5392qQYRoaROqtos7kzHpUkEzxvrnyD79l1ttrcuEc25gmvRM="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "pewUa8zTH_aao_UP6bnKoQs",
+    "usage_metadata": {
+      "candidates_token_count": 72,
+      "prompt_token_count": 1835,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1100
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1907
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "ink",
+      "reason": "พบรอยปืดย้อมสีเข้มบนผิวกล่องอย่างชัดเจน ลักษณะเหมือนรอยหมึกปากกาเคมี ไม่มีร่องรอยความเสียหายทางกายภาพของผิวกล่องกระดาษ",
+      "needs_review": false
+    }
+  }
+}

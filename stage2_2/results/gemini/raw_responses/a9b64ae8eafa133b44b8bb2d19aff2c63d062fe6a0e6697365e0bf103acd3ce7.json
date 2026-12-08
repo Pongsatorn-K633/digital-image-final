@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบการหลุดลอกของผิวหน้ากระดาษลูกฟูกทำให้เห็นเนื้อกระดาษสีเทาและผิวที่ขรุขระอยู่ตรงกลางภาพ ซึ่งเป็นลักษณะความเสียหายทางกายภาพของรอยขีดข่วน โดยไม่มีรอยหมึกหรือสิ่งแปลกเปื้อน\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "sesUa-LqKoutuMYPkemSiAs",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 92,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1827,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1092
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1919,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:59:30 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1282",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบการหลุดลอกของผิวหน้ากระดาษลูกฟูกทำให้เห็นเนื้อกระดาษสีเทาและผิวที่ขรุขระอยู่ตรงกลางภาพ ซึ่งเป็นลักษณะความเสียหายทางกายภาพของรอยขีดข่วน โดยไม่มีรอยหมึกหรือสิ่งแปลกเปื้อน\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3sxQ0oI36SAntUaSPa_8xDAV7BWZCaAgaIOvOjXsnQFeGTUrlp9ElVFiJHmsqbm0poYA0U6tJ9XNjib3UhHcIQlqPKRTY-IP6JM6P0mMiEeee2lEvizEfB0RF78EnZaMx-TjK4iPnD2gf83gCLYwoGzBES4x556rue28rhQwWaZDSvASXH2pAcbCllsYfVKwKl-vFi7hHAlYJElwLM="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "sesUa-LqKoutuMYPkemSiAs",
+    "usage_metadata": {
+      "candidates_token_count": 92,
+      "prompt_token_count": 1827,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1092
+        }
+      ],
+      "total_token_count": 1919
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบการหลุดลอกของผิวหน้ากระดาษลูกฟูกทำให้เห็นเนื้อกระดาษสีเทาและผิวที่ขรุขระอยู่ตรงกลางภาพ ซึ่งเป็นลักษณะความเสียหายทางกายภาพของรอยขีดข่วน โดยไม่มีรอยหมึกหรือสิ่งแปลกเปื้อน",
+      "needs_review": false
+    }
+  }
+}

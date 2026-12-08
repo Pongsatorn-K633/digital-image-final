@@ -1,0 +1,21 @@
+{
+  "text_token_lengths": [
+    21,
+    20,
+    20,
+    20,
+    21,
+    25,
+    19,
+    20,
+    23
+  ],
+  "text_max_length": 64,
+  "prompts_per_class": {
+    "ink": 3,
+    "scratch": 3,
+    "both": 3
+  },
+  "logit_scale_exp": 108.15806579589844,
+  "logit_bias": -15.984375
+}

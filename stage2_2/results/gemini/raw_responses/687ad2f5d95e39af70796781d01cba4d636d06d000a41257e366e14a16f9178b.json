@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบรอยฉีกขาดของผิวกระดาษกล่องน้ำตาลทำให้เห็นเนื้อกระดาษสีเทาด้านในโดยไม่มีรอยหมึก\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "Eu0Ua8eCLZio5NoPo-bt8A0",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 62,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1820,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1085
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1882,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:05:24 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1427",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบรอยฉีกขาดของผิวกระดาษกล่องน้ำตาลทำให้เห็นเนื้อกระดาษสีเทาด้านในโดยไม่มีรอยหมึก\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3u5zdTkDWmGxtmmhLTfXkGoc65yYQnXtWt9y-5LG9-bWAUs3C_h1TjkWRK7JqbhlqFLuuIC7UlC9ggBtTHH4mEXNfSfTKFdslOsPr9u8bMtKQBnSFLhDmVIQ1x2V4N9-ua-sRPYgK8jM-jX8vziLLY2Xrf4kzybjwNgyfuzXhfwWFGnRYcCaSGkRp6XjGxhzcUi57TMHXums4ADQng="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "Eu0Ua8eCLZio5NoPo-bt8A0",
+    "usage_metadata": {
+      "candidates_token_count": 62,
+      "prompt_token_count": 1820,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1085
+        }
+      ],
+      "total_token_count": 1882
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบรอยฉีกขาดของผิวกระดาษกล่องน้ำตาลทำให้เห็นเนื้อกระดาษสีเทาด้านในโดยไม่มีรอยหมึก",
+      "needs_review": false
+    }
+  }
+}

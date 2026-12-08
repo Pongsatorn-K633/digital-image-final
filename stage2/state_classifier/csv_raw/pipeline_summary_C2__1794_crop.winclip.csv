@@ -1,0 +1,7 @@
+filename,anomaly_score,text_score,visual_ref_score,prediction,actual
+defect_001.png,0.61025,0.97241,0.36881,normal,1
+defect_002.png,0.92072,0.98868,0.87542,defect,1
+defect_003.png,0.9955,0.99404,0.99647,defect,1
+defect_004.png,0.90285,0.9871,0.84668,normal,0
+defect_005.png,0.88622,0.98019,0.82358,normal,0
+defect_006.png,0.99661,0.99803,0.99567,defect,1

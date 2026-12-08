@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>defect_clf — project summary</title>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --mut:#66665f; --line:#e1e0d8; --card:#fff; --acc:#1f5fbf; --code:#f1f0ea; --warn:#fff6e0; --warnl:#e8c36a; --ok:#e9f5ec; --okl:#8cc79a; --frz:#e8eef9; --trn:#fde9dd; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17171a; --fg:#e8e8e3; --mut:#9b9b94; --line:#2c2c31; --card:#1f1f24; --acc:#7aa7ee; --code:#26262c; --warn:#2c2616; --warnl:#6b5a24; --ok:#17291d; --okl:#3d7a4d; --frz:#1c2638; --trn:#33211a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 system-ui,"Segoe UI",sans-serif; }
+  .wrap { max-width:980px; margin:0 auto; padding:32px 20px 90px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  h2 { font-size:20px; margin:46px 0 12px; padding-top:10px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:26px 0 6px; }
+  .sub { color:var(--mut); margin:0 0 18px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px 14px; margin:16px 0; font-size:14px; }
+  a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
+  code, pre { font:13px/1.5 ui-monospace,Consolas,monospace; background:var(--code); border-radius:5px; }
+  code { padding:1px 5px; }
+  pre { padding:12px 14px; overflow-x:auto; border:1px solid var(--line); position:relative; }
+  pre code { padding:0; background:none; }
+  table { border-collapse:collapse; width:100%; margin:10px 0; font-size:14px; background:var(--card); }
+  th, td { text-align:left; padding:7px 10px; border:1px solid var(--line); vertical-align:top; }
+  th { background:var(--code); font-weight:600; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 18px; margin:12px 0; }
+  .note { background:var(--warn); border:1px solid var(--warnl); border-radius:6px; padding:10px 14px; margin:14px 0; }
+  .ok { background:var(--ok); border:1px solid var(--okl); border-radius:6px; padding:10px 14px; margin:14px 0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:700px){ .grid2 { grid-template-columns:1fr; } }
+  .pill { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12px; font-weight:600; }
+  .frozen { background:var(--frz); color:var(--acc); } .trained { background:var(--trn); color:#c2521f; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:14px 0; }
+  .box { flex:1 1 140px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:13px; }
+  .box b { display:block; color:var(--acc); font:600 12.5px ui-monospace,Consolas,monospace; }
+  .arrow { align-self:center; color:var(--mut); }
+  .pipe { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0; font-size:13.5px; }
+  .pipe .stage { padding:10px 14px; border-radius:8px; border:1px solid var(--line); text-align:center; }
+  .pipe .stage.f { background:var(--frz); } .pipe .stage.t { background:var(--trn); }
+  .pipe .vec { padding:8px 12px; border:1px dashed var(--mut); border-radius:8px; color:var(--mut); }
+  svg text { fill:var(--fg); font:12px system-ui,sans-serif; } svg .mut { fill:var(--mut); }
+  svg .ln { stroke:var(--mut); stroke-width:1; opacity:.55; } svg .nd { fill:var(--card); stroke:var(--acc); stroke-width:1.5; }
+  svg .out { fill:var(--trn); stroke:#c2521f; stroke-width:1.8; }
+  button.copy { position:absolute; top:6px; right:6px; font-size:12px; padding:2px 8px; border:1px solid var(--line); background:var(--card); color:var(--mut); border-radius:4px; cursor:pointer; }
+  .tl { color:var(--mut); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>defect_clf — project summary</h1>
+<p class="sub">A binary defect / normal classifier for cropped images. A frozen pretrained vision backbone turns each crop into numbers; a tiny trainable head (one neuron) decides defect or normal. Evaluated by source-grouped cross-validation. Location: <code>final_state_classification/defect_classifier/</code></p>
+
+<div class="ok"><b>In one paragraph.</b> The 187 labeled crops are too few to train a deep network from scratch, so the project reuses ConvNeXt-Tiny's ImageNet knowledge as a fixed feature extractor (<span class="pill frozen">frozen</span>) and trains only a logistic regression on top (<span class="pill trained">trained</span>). In 5-fold CV, split by source image so nothing leaks, it reaches ≈ 0.95 balanced accuracy and ROC-AUC 0.98, against 0.875 and 0.875 for WinCLIP's own prediction.</div>
+
+<nav>
+  <a href="#problem">Problem &amp; data</a><a href="#pipeline">How it works</a><a href="#head">Head architecture</a>
+  <a href="#perceptron">Perceptron explained</a><a href="#threshold">Threshold</a><a href="#cv">Cross-validation</a><a href="#balance">Class balancing</a>
+  <a href="#code">Code layout</a><a href="#cli">Commands</a><a href="#results">Results</a><a href="#faq">FAQ</a><a href="#limits">Limits</a>
+</nav>
+
+<h2 id="problem">1. Problem and data</h2>
+<table>
+<tr><th>Item</th><th>Detail</th></tr>
+<tr><td>Task</td><td>Binary classification of cropped images. <code>label = 1</code> → <b>defect</b>, <code>0</code> → <b>normal</b>.</td></tr>
+<tr><td>Images</td><td><code>final_state_classification/crop_image/&lt;source&gt;/defect_NNN.png</code>. Each subfolder holds the crops cut from one source image.</td></tr>
+<tr><td>Labels</td><td><code>csv_raw/pipeline_summary_&lt;source&gt;.winclip.csv</code>, columns <code>filename, anomaly_score, text_score, visual_ref_score, prediction, actual</code>. <code>actual</code> is the target. The other columns come from WinCLIP (a zero-shot model).</td></tr>
+<tr><td>Size</td><td>187 crops from 22 sources: 152 defect (81 %), 35 normal (19 %). 4–18 crops per source. Crops are small (median ≈ 150×89 px, non-square).</td></tr>
+</table>
+<div class="note"><b>Imbalance matters.</b> Predicting "defect" for everything already gives 81 % accuracy, so accuracy alone is misleading. This project reports balanced accuracy, defect recall, normal specificity, ROC-AUC and PR-AUC, and compares to the WinCLIP baseline.</div>
+
+<h2 id="pipeline">2. How it works end to end</h2>
+<div class="pipe">
+  <div class="stage">crop image<br><span class="tl">any size</span></div>→
+  <div class="stage">letterbox<br><span class="tl">224×224, keep aspect, pad</span></div>→
+  <div class="stage f">Backbone<br><b>ConvNeXt-Tiny</b><br><span class="pill frozen">frozen</span></div>→
+  <div class="vec">768 numbers<br><span class="tl">embedding</span></div>→
+  <div class="stage t">Head<br><b>1 neuron</b><br><span class="pill trained">trained</span></div>→
+  <div class="vec">P(defect)<br><span class="tl">0 … 1</span></div>→
+  <div class="stage">threshold<br><span class="tl">≥ 0.774 → defect</span></div>
+</div>
+<ol>
+  <li><b>Preprocess:</b> each crop is resized to fit a 224×224 square without distortion, padded with the ImageNet mean colour, and normalised.</li>
+  <li><b>Backbone (frozen):</b> a pretrained ConvNeXt-Tiny (timm) with its 1000-class output layer removed (<code>num_classes=0</code>) outputs a 768-number vector per image. The average of the image and its horizontal flip is used. Weights never change (<code>.eval()</code>, <code>inference_mode</code>).</li>
+  <li><b>Cache:</b> embeddings are saved to <code>outputs/feature_cache/*.npy</code>, so re-running experiments takes seconds.</li>
+  <li><b>Head (trained):</b> a logistic regression maps the 768 numbers to one probability that the crop is a defect.</li>
+  <li><b>Decision:</b> probability ≥ threshold → defect, otherwise normal.</li>
+</ol>
+
+<div class="grid2">
+<div class="card"><b>Why freeze the backbone?</b><br>With ≈ 187 samples, training millions of backbone weights would overfit. ImageNet features already describe texture and edges well, and a linear head on them reaches ROC-AUC 0.98. It is also fast and needs little GPU.</div>
+<div class="card"><b>What is <i>not</i> done</b><br>No fine-tuning, no data augmentation (other than flip-averaging at feature time), no deep head. Those are possible extensions (see <a href="#limits">limits</a>).</div>
+</div>
+
+<h2 id="head">3. Head-layer architecture</h2>
+<p>The head is defined in <code>classifier.py → build_head</code>:</p>
+<pre><code>Pipeline([
+    ("scale", StandardScaler()),                       # rescale each of the 768 features
+    ("lr", LogisticRegression(C=cfg.C, class_weight="balanced", max_iter=5000)),
+])</code></pre>
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>How many layers?</td><td><b>One.</b> A single linear layer with a sigmoid output. There are <b>no hidden layers</b>.</td></tr>
+<tr><td>Nodes per layer?</td><td>Input: the embedding size (768 for <code>convnext_tiny</code>, 2048 for <code>resnet50</code>, 1280 for <code>efficientnet_b0</code>). Output: <b>1</b> node.</td></tr>
+<tr><td>Learnable parameters</td><td>768 weights + 1 bias = <b>769</b> (for <code>convnext_tiny</code>).</td></tr>
+<tr><td>Activation?</td><td>Only the <b>sigmoid</b> at the output, <code>p = 1 / (1 + e<sup>−z</sup>)</code>. No hidden activation, since there is no hidden layer.</td></tr>
+<tr><td>Output classification?</td><td>One probability P(defect). Class = <code>p ≥ threshold</code>. It is <i>not</i> a 2-node softmax (for 2 classes the result would be equivalent).</td></tr>
+<tr><td>Loss / training</td><td>Log-loss with L2 regularisation, fitted by sklearn (<code>lbfgs</code>). <code>class_weight="balanced"</code> upweights the 35 normals so the 152 defects don't dominate.</td></tr>
+<tr><td>What is configurable now?</td><td>Only <code>--C</code> (inverse L2 strength; smaller = stronger regularisation) and the threshold. Layers, widths and activations are <b>not</b> configurable yet.</td></tr>
+</table>
+
+<h3>Inspect the trained head</h3>
+<pre><code>from defect_clf.classifier import load_model
+head, mcfg, thr = load_model("../outputs/model.joblib")
+lr = head.named_steps["lr"]
+print(lr.coef_.shape, lr.intercept_, thr)    # (1, 768) weights, 1 bias, saved threshold</code></pre>
+
+<h2 id="perceptron">4. The perceptron — what the head actually computes</h2>
+<p>A perceptron is a single artificial neuron: it multiplies each input by a learned weight, adds them up with a bias, and passes the sum through an activation function.</p>
+
+<svg viewBox="0 0 640 270" width="100%" role="img" aria-label="One neuron: 768 inputs, weights, sum plus bias, sigmoid, probability of defect">
+  <g class="ln">
+    <line x1="90" y1="40"  x2="330" y2="135"/><line x1="90" y1="85"  x2="330" y2="135"/>
+    <line x1="90" y1="130" x2="330" y2="135"/><line x1="90" y1="205" x2="330" y2="135"/>
+    <line x1="90" y1="245" x2="330" y2="135"/>
+  </g>
+  <g class="nd">
+    <circle cx="90" cy="40" r="15"/><circle cx="90" cy="85" r="15"/><circle cx="90" cy="130" r="15"/>
+    <circle cx="90" cy="205" r="15"/><circle cx="90" cy="245" r="15"/>
+  </g>
+  <text x="90" y="44" text-anchor="middle">x₁</text><text x="90" y="89" text-anchor="middle">x₂</text>
+  <text x="90" y="134" text-anchor="middle">x₃</text><text x="90" y="209" text-anchor="middle">x₇₆₇</text>
+  <text x="90" y="249" text-anchor="middle">x₇₆₈</text>
+  <text x="90" y="172" text-anchor="middle" class="mut">⋮</text>
+  <text x="20" y="22" class="mut">768 inputs (the embedding)</text>
+  <text x="205" y="60" class="mut" transform="rotate(22 205 60)">weights w₁ … w₇₆₈</text>
+  <circle class="nd" cx="345" cy="135" r="30"/>
+  <text x="345" y="132" text-anchor="middle">Σ + b</text><text x="345" y="147" text-anchor="middle" class="mut">z</text>
+  <line class="ln" x1="375" y1="135" x2="440" y2="135"/>
+  <rect x="440" y="110" width="80" height="50" rx="8" class="nd"/>
+  <text x="480" y="132" text-anchor="middle">sigmoid</text><text x="480" y="148" text-anchor="middle" class="mut">1/(1+e⁻ᶻ)</text>
+  <line class="ln" x1="520" y1="135" x2="560" y2="135"/>
+  <circle class="out" cx="585" cy="135" r="24"/><text x="585" y="139" text-anchor="middle">p</text>
+  <text x="585" y="180" text-anchor="middle" class="mut">P(defect)</text>
+</svg>
+
+<table>
+<tr><th>Step</th><th>Math</th><th>Meaning</th></tr>
+<tr><td>1. Weighted sum</td><td><code>z = w₁x₁ + w₂x₂ + … + w₇₆₈x₇₆₈ + b</code></td><td>Each feature votes with its own strength. A large positive weight means "when this feature is high the crop looks more like a defect".</td></tr>
+<tr><td>2. Activation</td><td><code>p = sigmoid(z)</code></td><td>Squashes z into 0–1 so it can be read as a probability.</td></tr>
+<tr><td>3. Decision</td><td><code>defect if p ≥ threshold</code></td><td>Turns the probability into a class.</td></tr>
+</table>
+<div class="card">
+  <b>Classic perceptron vs logistic regression.</b> A classic perceptron uses a hard step ("z &gt; 0 → 1, else 0") and gives no probability. Logistic regression uses the smooth sigmoid, which gives a probability you can threshold and rank (needed for ROC-AUC). Both are a <i>single neuron</i>; this head is not a multi-layer network.
+</div>
+<h3>Linear head vs a possible MLP head</h3>
+<table>
+<tr><th></th><th>Current: linear (1 neuron)</th><th>Possible: MLP (hidden layers)</th></tr>
+<tr><td>Shape</td><td>768 → 1</td><td>768 → 256 → 1 (for example)</td></tr>
+<tr><td>Weights</td><td>769</td><td>≈ 197 000 for 256 hidden units</td></tr>
+<tr><td>Hidden activation</td><td>none</td><td>ReLU / GELU / tanh</td></tr>
+<tr><td>Can learn</td><td>Linear separation in embedding space</td><td>Non-linear combinations of features</td></tr>
+<tr><td>Risk with 187 samples</td><td>Low</td><td>High: ≈ 1 000 parameters per sample</td></tr>
+</table>
+<p class="tl">An MLP head is not implemented. If added, it would live only in <code>classifier.py</code> (plus config fields and CLI flags), because every other module just calls <code>fit</code> / <code>predict_proba</code>. Use dropout, weight decay, early stopping inside each training fold, and several seeds.</p>
+
+<div class="note"><b>Frozen backbone, trained head.</b> Only the head's 769 numbers are learned from your data. The backbone's weights stay exactly as downloaded. This is called <i>linear probing</i>. Fine-tuning would also update backbone weights: higher ceiling, but much slower and far more prone to overfitting on 187 crops.</div>
+
+<h2 id="threshold">5. The decision threshold</h2>
+<h3>How it is found</h3>
+<p><code>metrics.best_threshold</code> runs on the <b>out-of-fold</b> probabilities (each crop scored by a model that never saw its source):</p>
+<ol>
+  <li>Candidates = every observed probability, plus 0.5.</li>
+  <li>For each candidate compute <b>balanced accuracy</b> = (defect recall + normal specificity) / 2, which stops the majority class dominating.</li>
+  <li>Keep the best; ties go to the value closest to 0.5.</li>
+</ol>
+<p>Current tuned value: <b>0.774</b>. It rests on only 35 normal crops, so it is a noisy estimate. Between 0.5 and 0.774 the difference is about one crop.</p>
+
+<h3>Effect of moving it</h3>
+<table>
+<tr><th>Direction</th><th>Effect</th><th>Choose when</th></tr>
+<tr><td>Raise (e.g. 0.9)</td><td>Stricter: fewer false alarms, more missed defects. At 0.9, false negatives rose from 8 to 14 and false positives stayed at 2.</td><td>False alarms are expensive.</td></tr>
+<tr><td>Lower (e.g. 0.3)</td><td>Catches more defects, flags more normals.</td><td>A missed defect is expensive.</td></tr>
+</table>
+
+<h3>Where it is stored and used</h3>
+<table>
+<tr><th>Command</th><th>Threshold behaviour</th></tr>
+<tr><td><code>train</code></td><td>Saves the tuned threshold in <code>outputs/model.joblib</code>. With <code>--threshold X</code>, saves your value instead.</td></tr>
+<tr><td><code>predict</code></td><td>Uses the threshold saved in the <code>.joblib</code> by default. <code>--threshold X</code> overrides it for that run only; the file is unchanged.</td></tr>
+<tr><td><code>eval</code></td><td><b>Does not read the <code>.joblib</code>.</b> It re-runs cross-validation, re-tunes the threshold, and prints results at 0.5, the tuned value, and <code>--threshold X</code> if given. A threshold saved by <code>train</code> has no effect on <code>eval</code>.</td></tr>
+</table>
+<pre><code>python -m defect_clf eval --threshold 0.9      # try a value on honest OOF predictions
+python -m defect_clf train --threshold 0.9     # store your own value in the model
+python -m defect_clf predict path\to\crops --threshold 0.9</code></pre>
+
+<h2 id="cv">6. Cross-validation and leakage control</h2>
+<div class="card">
+<b>Split by source image, never by crop.</b> Crops cut from one source image share background, lighting and defect type. A random crop split would put near-copies in both train and validation and inflate the score. Folds are made with <code>StratifiedGroupKFold</code> (group = <code>source</code>, stratified by <code>label</code>), and <code>splits.check_no_leakage</code> asserts that no source appears in two folds.
+</div>
+<ul>
+  <li>5 folds; each fold's head is trained on the other 4 and predicts the held-out one. The collected predictions are the <b>out-of-fold (OOF)</b> predictions: honest, per-crop scores saved in <code>outputs/oof_predictions.csv</code>.</li>
+  <li>The final model (<code>model.joblib</code>) is then fitted on <i>all</i> labeled crops. Predicting its own training crops is optimistic; use the OOF file for honest numbers.</li>
+  <li>Rows are dropped with a warning if <code>actual</code> is missing or not 0/1, or the image file is missing. A CSV without an <code>actual</code> column skips its whole source. Duplicate <code>(source, filename)</code> rows raise an error.</li>
+</ul>
+
+<h2 id="balance">6b. Class balancing: augmentation + random oversampling</h2>
+<p>The data is imbalanced: 152 defect vs 35 normal crops. <code>train --balance</code> balances only the <b>training</b> side of every fold (and of the final fit). Validation folds always stay original and untouched, so the reported metrics are still honest.</p>
+<div class="card">
+<b>Step 1 · augment the normals.</b> Every normal crop gets <code>--aug-per-image</code> extra copies (default 3), each a random rotation or flip chosen without repeat from: rot90, rot180, rot270, flip_h, flip_v, flip_h+rot90, flip_h+rot270. Copies are written as PNG to <code>&lt;out-dir&gt;/augmented_normals/&lt;source&gt;/</code> and embedded by the same frozen backbone (cached). Each copy keeps the <code>source</code> of its original, so it can only appear in the folds where its original is in training (no leakage).<br>
+<b>Step 2 · random oversampling.</b> If normals are still fewer than defects, normal feature vectors are drawn at random <i>with replacement</i> and appended until both classes have the same count (<code>--no-oversample</code> turns this off). Oversampling works on embeddings, so it creates exact duplicates, not new images.
+</div>
+<table>
+<tr><th>Training set</th><th class="num">Defect</th><th class="num">Normal (original)</th><th class="num">After augmentation</th><th class="num">Random-oversampled</th><th class="num">Normal final</th></tr>
+<tr><td>Final fit (all 187 crops)</td><td class="num">152</td><td class="num">35</td><td class="num">140</td><td class="num">12</td><td class="num">152</td></tr>
+<tr><td>CV folds (example, fold 0)</td><td class="num">123</td><td class="num">28</td><td class="num">112</td><td class="num">11</td><td class="num">123</td></tr>
+</table>
+<pre><code>python -m defect_clf train --backbone convnext_tiny --balance --out-dir ..\outputs_balanced
+python -m defect_clf eval  --backbone convnext_tiny --balance          # CV report only
+python -m defect_clf train --balance --aug-per-image 7                  # 280 normals &gt; 152: no oversampling needed</code></pre>
+<div class="note">Not combinable with <code>--winclip-scores</code> (augmented crops have no WinCLIP score). The head still uses <code>class_weight="balanced"</code>; on balanced data it is a no-op.</div>
+
+<h2 id="code">7. Code layout</h2>
+<p>One responsibility per file (high cohesion); dependencies flow one way and only <code>cli.py</code> wires modules together (low coupling).</p>
+<div class="flow">
+  <div class="box"><b>data.py</b>CSV + images → index</div><span class="arrow">→</span>
+  <div class="box"><b>splits.py</b>grouped folds</div><span class="arrow">→</span>
+  <div class="box"><b>dataset.py / backbone.py</b>letterbox → CNN → embeddings</div><span class="arrow">→</span>
+  <div class="box"><b>features.py</b>cache + optional scores</div><span class="arrow">→</span>
+  <div class="box"><b>classifier.py / train.py</b>head, CV, final fit</div><span class="arrow">→</span>
+  <div class="box"><b>metrics.py / evaluate.py</b>metrics, baseline</div>
+</div>
+<table>
+<tr><th>File</th><th>Responsibility</th></tr>
+<tr><td><code>config.py</code></td><td>Frozen dataclasses <code>DataConfig</code>, <code>ModelConfig</code> (backbone, image size, batch size, flip-averaging, use of WinCLIP scores, <code>C</code>), <code>TrainConfig</code> (folds, seed, output paths, <code>balance</code>, <code>aug_per_image</code>, <code>oversample</code>). Defaults live here.</td></tr>
+<tr><td><code>balance.py</code> <span class="pill frozen">new</span></td><td><code>make_augmented_normals</code> (rotate / flip copies of normal crops, same <code>source</code>), <code>balance_training_set</code> (add augmented rows, random-oversample the gap).</td></tr>
+<tr><td><code>data.py</code></td><td><code>build_index</code>: scan CSVs, join to image paths, validate.</td></tr>
+<tr><td><code>splits.py</code></td><td><code>assign_folds</code>, <code>check_no_leakage</code>.</td></tr>
+<tr><td><code>dataset.py</code></td><td><code>letterbox</code>, normalisation, <code>CropDataset</code>.</td></tr>
+<tr><td><code>backbone.py</code></td><td>Load frozen timm model, <code>extract_features</code> (flip-averaged).</td></tr>
+<tr><td><code>features.py</code></td><td><code>embed</code> / <code>build_matrix</code>, <code>.npy</code> cache keyed by image paths + backbone + size + flip.</td></tr>
+<tr><td><code>classifier.py</code></td><td><code>build_head</code> (the one-neuron head), <code>save_model</code> / <code>load_model</code> (head + model config + threshold).</td></tr>
+<tr><td><code>train.py</code></td><td><code>cross_validate</code> (OOF probabilities), <code>fit_final</code>; with <code>aug</code> given, balance each training fold only.</td></tr>
+<tr><td><code>metrics.py</code></td><td><code>summarize</code>, <code>best_threshold</code> (pure functions).</td></tr>
+<tr><td><code>evaluate.py</code></td><td>OOF report, per-fold table, WinCLIP baseline comparison.</td></tr>
+<tr><td><code>inference.py</code></td><td><code>predict_paths</code> for a file or folder.</td></tr>
+<tr><td><code>cli.py</code>, <code>__main__.py</code></td><td>Commands <code>train</code>, <code>eval</code>, <code>predict</code>.</td></tr>
+</table>
+<p class="tl">More on modules and extension points: <code>defect_clf/README.html</code>. Without torch: <code>data</code>, <code>splits</code>, <code>metrics</code>, <code>evaluate</code>.</p>
+
+<h2 id="cli">8. Commands and arguments</h2>
+<p>Environment: conda <code>master-proj-py312</code>. Run from <code>final_state_classification/defect_classifier/src</code>.</p>
+<pre><code>python -m defect_clf eval                      # CV report only, writes nothing
+python -m defect_clf train                     # CV + final fit + save outputs/
+python -m defect_clf predict path\to\img_or_folder --out preds.csv</code></pre>
+<table>
+<tr><th>Argument</th><th>Commands</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>--backbone NAME</code></td><td>train, eval</td><td><code>convnext_tiny</code></td><td>Any timm name, e.g. <code>resnet50</code>, <code>efficientnet_b0</code>.</td></tr>
+<tr><td><code>--winclip-scores</code></td><td>train, eval</td><td>off</td><td>Append the 3 WinCLIP scores to the embedding (not usable with <code>predict</code> yet).</td></tr>
+<tr><td><code>--C FLOAT</code></td><td>train, eval</td><td>1.0</td><td>Inverse L2 strength of the head.</td></tr>
+<tr><td><code>--folds INT</code></td><td>train, eval</td><td>5</td><td>Grouped CV folds.</td></tr>
+<tr><td><code>--seed INT</code></td><td>train, eval</td><td>42</td><td>Fold assignment and classifier seed.</td></tr>
+<tr><td><code>--balance</code></td><td>train, eval</td><td>off</td><td>Augment normals (rotate/flip) then random-oversample so training classes are equal.</td></tr>
+<tr><td><code>--aug-per-image N</code></td><td>train, eval</td><td>3</td><td>Rotate/flip copies per normal crop, 1 to 7.</td></tr>
+<tr><td><code>--no-oversample</code></td><td>train, eval</td><td>off</td><td>Augment only; skip random oversampling.</td></tr>
+<tr><td><code>--out-dir PATH</code></td><td>train, eval</td><td><code>outputs/</code></td><td>Write model, reports and augmented images here instead of overwriting <code>outputs/</code>.</td></tr>
+<tr><td><code>--threshold FLOAT</code></td><td>train, eval, predict</td><td>tuned / saved</td><td>train: store this value; eval: also report at it; predict: override for this run.</td></tr>
+<tr><td><code>--model PATH</code></td><td>predict</td><td><code>outputs/model.joblib</code></td><td>Saved model.</td></tr>
+<tr><td><code>--out PATH</code></td><td>predict</td><td>none</td><td>Write <code>path, prob_defect, pred</code> CSV.</td></tr>
+</table>
+<p>Image size, batch size and flip-averaging are in <code>config.py</code>, not CLI flags.</p>
+
+<h3>Outputs (written by <code>train</code> to <code>outputs/</code>, or to <code>--out-dir</code>)</h3>
+<table>
+<tr><th>File</th><th>Content</th></tr>
+<tr><td><code>model.joblib</code></td><td>Head + model config + threshold.</td></tr>
+<tr><td><code>oof_predictions.csv</code></td><td>Honest per-crop <code>fold</code> and <code>prob</code>.</td></tr>
+<tr><td><code>per_fold_metrics.csv</code>, <code>cv_report.json</code></td><td>Metrics per fold; overall metrics and baseline.</td></tr>
+<tr><td><code>feature_cache/*.npy</code></td><td>Cached embeddings (always in <code>outputs/</code>), safe to delete.</td></tr>
+<tr><td><code>augmented_normals/</code></td><td>Only with <code>--balance</code>: the rotated / flipped normal crops.</td></tr>
+</table>
+
+<h2 id="results">9. Results</h2>
+<p>5-fold source-grouped CV, 187 crops, out-of-fold predictions, threshold tuned for balanced accuracy. Snapshot from when this page was written; re-run <code>eval</code> to reproduce.</p>
+<table>
+<tr><th>Configuration</th><th class="num">Acc.</th><th class="num">Bal. acc.</th><th class="num">Defect recall</th><th class="num">Normal spec.</th><th class="num">ROC-AUC</th><th class="num">PR-AUC</th></tr>
+<tr><td><b>convnext_tiny (default)</b></td><td class="num">0.947</td><td class="num">0.945</td><td class="num">0.947</td><td class="num">0.943</td><td class="num">0.978</td><td class="num">0.995</td></tr>
+<tr><td>convnext_tiny + <code>--balance</code> (aug 3 + oversample; threshold 0.256)</td><td class="num">0.952</td><td class="num">0.926</td><td class="num">0.967</td><td class="num">0.886</td><td class="num">0.961</td><td class="num">0.990</td></tr>
+<tr><td>convnext_tiny + <code>--winclip-scores</code></td><td class="num">0.952</td><td class="num">0.948</td><td class="num">0.954</td><td class="num">0.943</td><td class="num">0.980</td><td class="num">0.995</td></tr>
+<tr><td>resnet50</td><td class="num">0.957</td><td class="num">0.930</td><td class="num">0.974</td><td class="num">0.886</td><td class="num">0.952</td><td class="num">0.976</td></tr>
+<tr><td>efficientnet_b0, <code>--C 0.1</code></td><td class="num">0.952</td><td class="num">0.937</td><td class="num">0.961</td><td class="num">0.914</td><td class="num">0.962</td><td class="num">0.988</td></tr>
+<tr><td>WinCLIP <code>prediction</code> (baseline)</td><td class="num">0.850</td><td class="num">0.875</td><td class="num">0.836</td><td class="num">0.914</td><td class="num">0.875</td><td class="num">0.950</td></tr>
+</table>
+<p>Default model confusion at the tuned threshold: TN 33, FP 2, FN 8, TP 144 (WinCLIP baseline: FN 25, FP 3). Raw WinCLIP score ROC-AUC: anomaly 0.924, visual-ref 0.923, text 0.778.</p>
+<p>Balanced model, confusion at its tuned threshold: TN 31, FP 4, FN 5, TP 147. Balancing trades normal specificity for defect recall. Saved to <code>outputs_balanced/model.joblib</code>; copy it to <code>scripts/state_classifier_models/convnext_tiny.joblib</code> to use it in the main pipeline. On the separate project test folders it flags 176/176 real crops, 7/18 false boxes and 17/20 normal crops as defect.</p>
+<div class="note"><b>Read with care.</b> With 35 normals, one extra mistake moves specificity ≈ 3 points, so the differences among the first four rows are within noise. The gap to the WinCLIP baseline is the clear result. Per-fold balanced accuracy for the default ranges from 0.91 to 1.00.</div>
+
+<h2 id="faq">10. FAQ</h2>
+<div class="card"><b>Is the backbone trained?</b> No. It is frozen. Only the head (769 numbers) is trained.</div>
+<div class="card"><b>Is this a neural network?</b> The backbone is; the head is a single neuron (logistic regression), i.e. a perceptron with a sigmoid output and no hidden layer.</div>
+<div class="card"><b>How do I change layers / nodes / activation?</b> You can't yet. Only <code>--C</code> and the threshold are exposed. An MLP head would be added in <code>classifier.py</code>.</div>
+<div class="card"><b>Does <code>eval</code> use the saved model?</b> No. It re-runs cross-validation from scratch; only <code>predict</code> loads <code>model.joblib</code>.</div>
+<div class="card"><b>Which numbers should I trust?</b> The out-of-fold results from <code>eval</code> / <code>oof_predictions.csv</code>. Not predictions on the training crops.</div>
+
+<h2 id="limits">11. Limits and next steps</h2>
+<ul>
+  <li><b><code>train</code> overwrites <code>outputs/</code></b> unless <code>--out-dir</code> is given. Use <code>eval</code> to experiment.</li>
+  <li><b>Random oversampling duplicates the same 35 normals</b> (and their rotated / flipped copies); it cannot add new normal appearances, so normal-looking crops from new cartons can still be flagged as defect.</li>
+  <li><b>The threshold is tuned on the same OOF predictions it is scored on</b> (slightly optimistic), from only 35 normals.</li>
+  <li><b><code>predict</code> doesn't support models trained with <code>--winclip-scores</code></b> (no way to supply the scores for new images).</li>
+  <li>Some sources have one or no normal crops (e.g. <code>C2__1791_crop</code>, <code>C2__1796_crop</code>), so folds are uneven.</li>
+  <li><b>Possible extensions:</b> configurable MLP head; partial fine-tuning (unfreeze the last backbone stage with a small learning rate); augmentation; more labeled normals; repeated CV with several seeds for tighter estimates.</li>
+</ul>
+
+</div>
+<script>
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var b = document.createElement('button'); b.className = 'copy'; b.textContent = 'copy';
+    b.onclick = function () {
+      navigator.clipboard.writeText(pre.innerText.replace(/copy$/, '').trim());
+      b.textContent = 'copied'; setTimeout(function () { b.textContent = 'copy'; }, 1200);
+    };
+    pre.appendChild(b);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบสีเทาบริเวณตรงกลางกระดาษ ซึ่งเกิดจากการหลุดลอกของผิวกันรอยด้านนอก เผยให้เห็นเนื้อกระดาษด้านในที่มีลักษณะเป็นขุย ถือเป็นความเสียหายทางกายภาพของผิววัสดุแบบรอยขูดขีด ไม่พบคราบหมึกเพิ่มเติม\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "U-0Ua8r3C667xdIPqb6soQw",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 99,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1815,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      },
+      {
+        "modality": "IMAGE",
+        "token_count": 1080
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1914,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 05:06:28 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1372",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"scratch\",\n  \"reason\": \"พบคราบสีเทาบริเวณตรงกลางกระดาษ ซึ่งเกิดจากการหลุดลอกของผิวกันรอยด้านนอก เผยให้เห็นเนื้อกระดาษด้านในที่มีลักษณะเป็นขุย ถือเป็นความเสียหายทางกายภาพของผิววัสดุแบบรอยขูดขีด ไม่พบคราบหมึกเพิ่มเติม\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3sRid1eYfayVnrehQvVj7ybHeWZSSS4cCcaPx8nFIPs01vh2nUUhXPx-sLt16jgZUVl554idmjTLrbOkFZ0pXGbb6ZWe_Gs1X8jMpdW6GJYi2riQVFCkQwPFLbmxt1m1mWJhdb53rpnrcJyCf7TtO6yXAOay1PbX52qkOYYqYazUnC2nSM_2u17bRGH8K3t4FtcsahV9uEmPwEr1vE="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "U-0Ua8r3C667xdIPqb6soQw",
+    "usage_metadata": {
+      "candidates_token_count": 99,
+      "prompt_token_count": 1815,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        },
+        {
+          "modality": "IMAGE",
+          "token_count": 1080
+        }
+      ],
+      "total_token_count": 1914
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "scratch",
+      "reason": "พบคราบสีเทาบริเวณตรงกลางกระดาษ ซึ่งเกิดจากการหลุดลอกของผิวกันรอยด้านนอก เผยให้เห็นเนื้อกระดาษด้านในที่มีลักษณะเป็นขุย ถือเป็นความเสียหายทางกายภาพของผิววัสดุแบบรอยขูดขีด ไม่พบคราบหมึกเพิ่มเติม",
+      "needs_review": false
+    }
+  }
+}

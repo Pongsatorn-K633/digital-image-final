@@ -1,0 +1,82 @@
+{
+  "text": "{\n  \"predicted_class\": \"both\",\n  \"reason\": \"มีรอยหมึกปากกาเข้มที่ด้านบน และมีรอยขูดขีดฉีกขาดของผิวกล่องกระดาษสีเทาเป็นร่องยาวด้านล่าง\",\n  \"needs_review\": false\n}",
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "2-gUa4WWFdW_xdIP_NqBuQs",
+  "usage_metadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 68,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 1808,
+    "prompt_tokens_details": [
+      {
+        "modality": "IMAGE",
+        "token_count": 1073
+      },
+      {
+        "modality": "TEXT",
+        "token_count": 735
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 1876,
+    "traffic_type": null
+  },
+  "raw_response": {
+    "sdk_http_response": {
+      "headers": {
+        "x-gemini-service-tier": "standard",
+        "content-type": "application/json; charset=UTF-8",
+        "vary": "Origin, X-Origin, Referer",
+        "content-encoding": "gzip",
+        "date": "Sun, 06 Dec 2026 04:47:24 GMT",
+        "server": "scaffolding on HTTPServer2",
+        "x-xss-protection": "0",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "server-timing": "gfet4t7; dur=1160",
+        "transfer-encoding": "chunked"
+      }
+    },
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"predicted_class\": \"both\",\n  \"reason\": \"มีรอยหมึกปากกาเข้มที่ด้านบน และมีรอยขูดขีดฉีกขาดของผิวกล่องกระดาษสีเทาเป็นร่องยาวด้านล่าง\",\n  \"needs_review\": false\n}",
+              "thought_signature": "EqQBCqEBAVjVB3sKTDuh7g65zM-oervjeBM9jW5DcGq3R6wm8av_JB2wvHDGBSnrgyWwOpb3XTDF97TfU5oNccbVIkcl00EPt_wnZs43IxTSb0UYw0Eq3oeuPbsyTdZQQ4yfv0XJaKhOsiqlcT7kOMISh6uQw9Og7LEy5xsqN1pY5hjNCL5546moj29BnVwbnOvFmZ_TaDFD5GloLR7B4xZleb_PelY="
+            }
+          ],
+          "role": "model"
+        },
+        "finish_reason": "STOP",
+        "index": 0
+      }
+    ],
+    "model_version": "gemini-3.5-flash-lite",
+    "response_id": "2-gUa4WWFdW_xdIP_NqBuQs",
+    "usage_metadata": {
+      "candidates_token_count": 68,
+      "prompt_token_count": 1808,
+      "prompt_tokens_details": [
+        {
+          "modality": "IMAGE",
+          "token_count": 1073
+        },
+        {
+          "modality": "TEXT",
+          "token_count": 735
+        }
+      ],
+      "total_token_count": 1876
+    },
+    "automatic_function_calling_history": [],
+    "parsed": {
+      "predicted_class": "both",
+      "reason": "มีรอยหมึกปากกาเข้มที่ด้านบน และมีรอยขูดขีดฉีกขาดของผิวกล่องกระดาษสีเทาเป็นร่องยาวด้านล่าง",
+      "needs_review": false
+    }
+  }
+}
