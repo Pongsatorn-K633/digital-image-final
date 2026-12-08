@@ -1,65 +1,39 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.eggs/
-build/
-dist/
+# Rules for the whole repository. Each stage folder can add its own .gitignore
+# (stage1/.gitignore keeps the carton photos, outputs and weights out).
 
-# Jupyter
-.ipynb_checkpoints/
+# Local-only files (old decks, speaking scripts): never commit
+_local/
+# The talk deck is handed in on MyCourseVille, not kept in the repo
+/slides/
 
-# Environments
+# Secrets (API keys go in environment variables, never in the code)
 .env
-.venv/
-venv/
+*.env
+secrets*
 
-# Data & outputs (keep large files out of git)
+# Data, outputs and model weights
 SKU1/
-data/*
-# ...except the hand-drawn box labels (small .txt files), shared with the team
-!data/labels/
-# ...and the empty Stage-1 folder layout: .gitkeep + README only (the BMPs are links to SKU1/,
-# rebuilt by scripts/make_stage1_folders.py)
-!data/stage1/
-data/stage1/**
-!data/stage1/**/
-!data/stage1/**/.gitkeep
-!data/stage1/README.txt
-datasets/
-outputs/
-results/
-*.zip
-*.tar
-*.tar.gz
-# raw carton images (copies of SKU1, ~14 MB each, e.g. groundtruth/*.bmp): never commit
 *.bmp
-
-# Model weights / checkpoints
+outputs/
 *.pt
 *.pth
 *.ckpt
-*.h5
 *.onnx
+*.safetensors
 
-# Logs
-*.log
-logs/
+# Python, notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
 
-# Office lock files
+# Office lock files, crash dumps, IDE / OS
 ~$*
-
-# IDE / OS
+*.stackdump
 .claude/
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Local-only files (old decks, speaking scripts): never commit
-_local/
-*.stackdump
-
-# The talk deck is handed in on MyCourseVille, not kept in the repo
-slides/

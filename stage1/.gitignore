@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environments
+.env
+.venv/
+venv/
+
+# Data & outputs (keep large files out of git)
+SKU1/
+data/*
+# ...except the hand-drawn box labels (small .txt files), shared with the team
+!data/labels/
+# ...and the empty Stage-1 folder layout: .gitkeep + README only (the BMPs are links to SKU1/,
+# rebuilt by scripts/make_stage1_folders.py)
+!data/stage1/
+data/stage1/**
+!data/stage1/**/
+!data/stage1/**/.gitkeep
+!data/stage1/README.txt
+datasets/
+outputs/
+results/
+*.zip
+*.tar
+*.tar.gz
+# raw carton images (copies of SKU1, ~14 MB each, e.g. groundtruth/*.bmp): never commit
+*.bmp
+
+# Model weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+
+# Logs
+*.log
+logs/
+
+# Office lock files
+~$*
+
+# IDE / OS
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
