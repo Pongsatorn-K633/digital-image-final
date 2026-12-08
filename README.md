@@ -32,8 +32,7 @@ All test numbers come from the same 35 test cartons (10 normal + 25 defective), 
 | Stage | Data | Result |
 |---|---|---|
 | 1 | 35 test cartons | carton AUROC **1.00** (0 / 10 normal cartons flagged); **179 / 185** labelled defects inside a box (97 %); 0.84 false boxes per defective carton |
-| 2 | 187 crops from the 22 tune cartons, 5-fold cross-validation | accuracy **94.7 %**, F1 0.966 (WinCLIP+: 85.0 %, F1 0.901) |
-| 2 | 194 Stage-1 test crops | **173 / 173** real crops kept, **10 / 21** false boxes dropped |
+| 2 | 214 test crops: 176 real + 18 false from the Stage-1 test cartons + 20 normal | State Classifier: **176 / 176** real kept (recall 100 %), 13 / 38 negatives removed, F1 **0.93**. WinCLIP+ (oracle threshold): 153 / 176 kept, 33 / 38 removed, F1 0.92 |
 | 2.2 | 173 real test crops (100 ink, 68 scratch, 5 both) | Gemini **87.9 %** (152 / 173); SigLIP 2: 59.0 % |
 
 Caveat for Stage 1: all normal photos come from one capture session and all defect photos from another, so part of
@@ -47,7 +46,9 @@ carton split as Stage 1), then into `real/` or `false/` by the hand labels. The 
 name, e.g. `C2__2030_box0_ink.jpg`.
 
 - **Stage 2** learns real vs false from its own 187 labelled crops of the tune cartons (included in `stage2/`). It is
-  then run once on the package's `test/real` and `test/false`.
+  tested on the Stage-1 test crops: `stage2/test_crops/` keeps the package as it was when Stage 2 was tested (176 real
+  + 18 false; the current package has 173 + 21 after 3 crops were relabelled).
+  Cross-validation on the tune crops: accuracy 94.7 %, F1 0.966.
 - **Stage 2.2** types the package's `test/real` crops (zipped as `real.zip`).
 
 ## How to use and reproduce
@@ -90,9 +91,10 @@ Full details: [stage2/README.md](stage2/README.md).
 cd stage2/state_classifier/defect_classifier/src
 python -m defect_clf eval                       # 5-fold cross-validation on the 187 tune crops -> 94.7 %
 python -m defect_clf train                      # refit + save ../outputs/model.joblib
-# test: unzip stage1/outputs/stage1_crops_for_stage2.zip first, then
-python -m defect_clf predict <unzipped>/test/real  --model ../outputs/model.joblib --out preds_real.csv
-python -m defect_clf predict <unzipped>/test/false --model ../outputs/model.joblib --out preds_false.csv
+python -m defect_clf predict ../../../test_crops/real  --model ../outputs/model.joblib --out ../outputs/test_real.csv
+python -m defect_clf predict ../../../test_crops/false --model ../outputs/model.joblib --out ../outputs/test_false.csv
+cd ../../../..
+python stage2/score_test.py                     # the test table: 176 / 176 real kept, F1 0.93
 ```
 
 ### 3. Stage 2.2: defect type (Google Colab)
