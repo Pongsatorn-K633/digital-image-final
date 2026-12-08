@@ -490,5 +490,4 @@ scripts/export_stage2_package.py  Stage-1 crops sorted into tune|test / real|fal
 app/server.py, app/static/   demo web app, Stage 1 with boxes (python app/server.py -> http://127.0.0.1:9000)
 docs/labeling_guide.md       how to draw the labels (2 classes, box rules, CVAT steps)
 docs/figures/          figures used here and in the slides (pipeline_inference.png, pipeline_training.png, ...)
-slides/Carton_Defect_Inspection_10min_v3.pptx   the 10-minute talk deck (all three stages + appendix)
 ```

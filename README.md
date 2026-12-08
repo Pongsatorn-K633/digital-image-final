@@ -3,7 +3,7 @@
 Final project for 2110651 Digital Image Processing: a pipeline that separates defective cartons from normal ones,
 finds where each defect is, and tells what kind of defect it is (SKU1 cartons, top camera).
 
-- **Slides:** [slides/Carton_Defect_Inspection_10min_v3.pptx](slides/Carton_Defect_Inspection_10min_v3.pptx) (10-minute talk + appendix)
+- **Slides:** handed in separately on MyCourseVille (10-minute talk + appendix)
 - **Full write-up:** [project.md](project.md) (data findings, models, metrics, experiments, literature)
 - **This repository holds Stage 1** (code, labels, demo app) and the crop package it hands to Stages 2 and 2.2.
 
@@ -145,7 +145,6 @@ Thumbnails are cached in `outputs/app_cache/`. The first page load after a start
 ├── data/stage1/                     # Stage-1 images by step (links to SKU1/, git-ignored)
 ├── docs/labeling_guide.md           # how the labels were drawn
 ├── docs/figures/                    # figures used in project.md and the slides
-├── slides/                          # the talk deck
 └── environment.yml                  # conda environment
 ```
 
