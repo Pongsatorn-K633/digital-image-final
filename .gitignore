@@ -60,3 +60,6 @@ desktop.ini
 # Local-only files (old decks, speaking scripts): never commit
 _local/
 *.stackdump
+
+# The talk deck is handed in on MyCourseVille, not kept in the repo
+slides/
